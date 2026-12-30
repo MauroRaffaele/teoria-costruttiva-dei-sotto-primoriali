@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" role="img" aria-labelledby="title desc">
+  <title id="title">Spazio per il primo grafico</title>
+  <desc id="desc">Grafico segnaposto da sostituire con l'immagine del progetto.</desc>
+  <rect width="700" height="420" fill="#f4f4ee"/>
+  <g stroke="#dce0d7" stroke-width="1"><path d="M96 66v270M96 336h520M96 269h520M96 202h520M96 135h520"/></g>
+  <g stroke="#8d998e" stroke-width="1.5"><path d="M96 66v270h520"/></g>
+  <g fill="#68736d" font-family="system-ui,sans-serif" font-size="13"><text x="350" y="383" text-anchor="middle">Asse orizzontale</text><text x="34" y="202" text-anchor="middle" transform="rotate(-90 34 202)">Asse verticale</text></g>
+  <g fill="#315d49"><circle cx="356" cy="183" r="25"/><text x="356" y="190" fill="#fffefa" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12">grafico</text></g>
+  <text x="356" y="238" text-anchor="middle" fill="#68736d" font-family="system-ui,sans-serif" font-size="15">Sostituisci questo segnaposto</text>
+</svg>
