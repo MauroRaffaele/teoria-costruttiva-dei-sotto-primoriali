@@ -1,824 +1,2149 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kernel Raffaele [KR] v9.5 — Modulo A10: Forma Ra ad Albero Binario (2/4/8/16)</title>
-<style>
-  :root {
-    --bg: #0b0f17;
-    --panel: #131a26;
-    --border: #253248;
-    --text: #e6edf7;
-    --muted: #93a4bd;
-    --accent: #38bdf8;
-    --violet: #8b5cf6;
-    --gold: #f59e0b;
-    --green: #22c55e;
-    --orange: #f97316;
-    --cyan: #06b6d4;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .title-wrap h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
-  .title-wrap p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  button, select {
-    background: #1c2638;
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 6px 11px;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  button:hover, select:hover { background: #26344d; border-color: var(--accent); }
-  button.primary { background: #0369a1; border-color: #38bdf8; font-weight: 600; }
-  button.primary:hover { background: #0284c7; }
-  button.active { background: #1e3a5f; border-color: var(--accent); color: #7dd3fc; }
-  .main {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 315px;
-    min-height: 0;
-  }
-  .stage {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .canvas-wrap {
-    position: relative;
-    flex: 1;
-    background: radial-gradient(circle at 50% 45%, #111927 0%, #090d14 100%);
-    overflow: hidden;
-  }
-  canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
-  .telemetry {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: #0e1420;
-    border-top: 1px solid var(--border);
-    padding: 8px 14px;
-    gap: 10px;
-  }
-  .tel-item { text-align: center; }
-  .tel-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-  .tel-val {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    font-weight: 700;
-    margin-top: 2px;
-    color: #f8fafc;
-    word-break: break-all;
-  }
-  .tel-val.ok { color: var(--green); }
-  .tooltip {
-    position: absolute;
-    pointer-events: none;
-    background: rgba(15, 23, 36, 0.96);
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12px;
-    line-height: 1.45;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-    display: none;
-    max-width: 290px;
-    z-index: 10;
-  }
-  aside {
-    background: var(--panel);
-    border-left: 1px solid var(--border);
-    padding: 12px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-  }
-  .card {
-    background: #0e1420;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-  }
-  .card h2 {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-  .branch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .controls-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .controls-row button, .controls-row select { flex: 1; }
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    padding: 3px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    gap: 8px;
-  }
-  .stat-row:last-child { border-bottom: none; }
-  .stat-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f8fafc; font-weight: 600; text-align: right; }
-  .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
-  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  @media (max-width: 880px) {
-    .main { grid-template-columns: 1fr; grid-template-rows: 1fr 270px; }
-    aside { border-left: none; border-top: 1px solid var(--border); }
-    .telemetry { grid-template-columns: repeat(2, 1fr); }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forma Ra Additiva (via FFT) — Albero Binario &amp; Stella Radiale Polare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg-deep: #050c0a;
+      --bg-pcb: #081411;
+      --bg-panel: #0a1714;
+      --border-subtle: #16332b;
+      --copper-dim: #1e453a;
+      --mustard-text: #F0C445;
+      --mustard-border: #D4A017;
+      --mustard-bg: rgba(212, 160, 23, 0.16);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(20, 60, 48, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 60, 48, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px, 60px 60px, 60px 60px;
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(6, 18, 15, 0.9); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 197, 94, 0.32); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.55); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(14, 38, 32, 0.95);
+      height: 5px;
+      border-radius: 2px;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      background: #22d3ee;
+      border: 1.5px solid #ecfeff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    .panel-glass {
+      background: linear-gradient(180deg, rgba(10, 23, 20, 0.96) 0%, rgba(5, 13, 11, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 0 rgba(45, 212, 191, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Card uniforme colore SENAPE per tutti i Numeri Coprimi Composti */
+    .coprime-card {
+      background-color: var(--mustard-bg);
+      border: 1.5px solid var(--mustard-border);
+      color: var(--mustard-text);
+      box-shadow: inset 0 1px 0 rgba(240, 196, 69, 0.12);
+    }
+    .coprime-badge {
+      background-color: rgba(212, 160, 23, 0.28);
+      border: 1px solid rgba(240, 196, 69, 0.45);
+      color: #F7D86A;
+    }
+    .external-prime-num {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 2px;
+      text-decoration-color: #F0C445;
+    }
+
+    /* Toggle Switch FFT */
+    .fft-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      border-radius: 4px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+    .fft-switch-knob {
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      background: #e2e8f0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease;
+    }
+
+    @keyframes popPrime {
+      0% { transform: scale(1.06); box-shadow: 0 0 16px rgba(16, 185, 129, 0.65); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+    @keyframes popMustard {
+      0% { transform: scale(1.06); box-shadow: 0 0 16px rgba(212, 160, 23, 0.65); }
+      100% { transform: scale(1); box-shadow: inset 0 1px 0 rgba(240, 196, 69, 0.12); }
+    }
+    .flash-prime { animation: popPrime 0.45s ease-out; }
+    .flash-coprime { animation: popMustard 0.45s ease-out; }
+  </style>
 </head>
-<body>
-<header>
-  <div class="title-wrap">
-    <h1>Forma Ra ad Albero Binario [KR] — Modulo A10 (v9.5)</h1>
-    <p>Ramificazioni disgiunte 2^k (2 / 4 / 8 / 16) | Doppia Serratura Gerarchica BigInt | 0,00% Scarti, 0 Controlli gcd</p>
-  </div>
-  <div class="header-actions">
-    <button id="btnView" class="active">Vista: Albero Binario (2^k)</button>
-    <button id="btnAnim" class="active">⏸ Flusso Attivo</button>
-    <button id="btnCopySpec" class="primary">Copia Specifica AI-Ready</button>
-  </div>
-</header>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
 
-<div class="main">
-  <div class="stage">
-    <div class="canvas-wrap">
-      <canvas id="canvas"></canvas>
-      <div id="tooltip" class="tooltip"></div>
-    </div>
-    <div class="telemetry">
-      <div class="tel-item">
-        <div class="tel-label">Uscita |U + V|</div>
-        <div class="tel-val" id="telPlus">—</div>
-      </div>
-      <div class="tel-item">
-        <div class="tel-label">Uscita |U − V|</div>
-        <div class="tel-val" id="telMinus">—</div>
-      </div>
-      <div class="tel-item">
-        <div class="tel-label">Ripiegamento Π(X)</div>
-        <div class="tel-val" id="telFold">—</div>
-      </div>
-      <div class="tel-item">
-        <div class="tel-label">Scarti / Controlli gcd</div>
-        <div class="tel-val ok">0,00% · 0</div>
-      </div>
-    </div>
-  </div>
+  <!-- HEADER & CONTROLLI PRINCIPALI -->
+  <header class="border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1740px] mx-auto px-3 sm:px-5 py-3 flex flex-col gap-3">
+      <!-- Riga 1: Titolo + Switch FFT + Toggle Vista -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/25 via-cyan-500/20 to-emerald-500/25 border border-indigo-400/50 flex items-center justify-center shadow-lg shadow-indigo-500/15">
+            <span id="logoBadge" class="font-mono-num font-bold text-indigo-300 text-sm">Ra+</span>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100 leading-tight flex flex-wrap items-center gap-2">
+              <span id="mainTitle">Forma Ra Additiva (via FFT) — Albero Binario &amp; Stella Polare</span>
+              <span id="modePill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">[KR] X = A + B</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-400">
+              Teoria Costruttiva dei Sotto-Primoriali v9.5 · Kernel Raffaele · Resa Unitaria a 0,00% Scarti
+            </p>
+          </div>
+        </div>
 
-  <aside>
-    <div class="card">
-      <h2>Ramificazioni Disgiunte (2^k)</h2>
-      <div class="branch-grid" id="branchGrid">
-        <button data-b="2">2</button>
-        <button data-b="4" class="active">4</button>
-        <button data-b="8">8</button>
-        <button data-b="16">16</button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- SWITCH CONVOLUZIONE FFT (COOLEY-TUKEY RADIX-2) -->
+          <button id="btnToggleFft" type="button" role="switch" aria-checked="true"
+            class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-indigo-400/50 hover:border-indigo-300 transition shadow-sm">
+            <span class="text-xs font-semibold text-slate-200 whitespace-nowrap">Convoluzione FFT (Cooley-Tukey)</span>
+            <span id="fftSwitchTrack" class="fft-switch bg-emerald-500/90 border border-emerald-300/60 px-0.5">
+              <span id="fftSwitchKnob" class="fft-switch-knob translate-x-[20px]"></span>
+            </span>
+            <span id="fftSwitchLabel" class="font-mono-num text-[11px] font-bold text-emerald-300 w-7 text-left">ON</span>
+          </button>
+
+          <!-- Toggle Dualità Topologica -->
+          <div class="flex items-center bg-slate-900/95 p-1 rounded-xl border border-slate-700/80">
+            <button id="btnViewTree" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-indigo-500/25 text-indigo-200 border border-indigo-400/50 shadow-sm">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="19" r="2"/><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/>
+                <path d="M6 7v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7M12 12v5"/>
+              </svg>
+              Albero Binario
+            </button>
+            <button id="btnViewStar" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v7M12 15v7M2 12h7M15 12h7M4.93 4.93l4.95 4.95M14.12 14.12l4.95 4.95M19.07 4.93l-4.95 4.95M9.88 14.12l-4.95 4.95"/>
+              </svg>
+              Stella Polare
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="controls-row">
-        <select id="selLevel"></select>
-      </div>
-      <div class="controls-row">
-        <button id="btnCanonical">Preset 11# (4 rami)</button>
-        <button id="btnShuffle" class="primary">Partizione Casuale</button>
+
+      <!-- Riga 2: Selettore Primoriale, Nodi 2^k e Controlli Animazione -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1.5 border-t border-slate-800/70">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Primoriale -->
+          <div class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5">
+            <label for="primorialSlider" class="text-xs font-medium text-slate-400 whitespace-nowrap">Primoriale:</label>
+            <input id="primorialSlider" type="range" min="0" max="15" value="4" class="w-28 sm:w-44" />
+            <span id="primorialLabel" class="font-mono-num text-sm font-bold text-cyan-300 min-w-[40px] text-right">11#</span>
+          </div>
+
+          <!-- Nodi 2^k -->
+          <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-xs text-slate-400 mr-1">Foglie 2<sup>k</sup>:</span>
+            <select id="nodeCountSelect" class="bg-slate-950 text-indigo-200 font-mono-num text-xs font-semibold rounded-lg px-2 py-1 border border-slate-700 focus:outline-none focus:border-indigo-400">
+              <option value="auto">Auto (4)</option>
+              <option value="2">2 foglie</option>
+              <option value="4">4 foglie</option>
+              <option value="8">8 foglie</option>
+              <option value="16">16 foglie</option>
+            </select>
+          </div>
+
+          <!-- Badge Modalità Diretta (visibile solo quando FFT è OFF) -->
+          <span id="directModeBadge" class="hidden px-2.5 py-1 rounded-xl text-[11px] font-mono-num font-semibold bg-violet-500/15 text-violet-300 border border-violet-400/35">
+            Modalità Diretta Bilaterale |U ± V|
+          </span>
+        </div>
+
+        <!-- Controlli Riproduzione -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPlayPause" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-semibold flex items-center gap-1.5 transition">
+            <span id="playIcon">⏸</span>
+            <span id="playText">Pausa</span>
+          </button>
+          <button id="btnStep" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition" title="Avanza di un passo completo">
+            ⏭ Passo singolo
+          </button>
+          <button id="btnBurst" class="px-3 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/50 text-xs font-semibold transition shadow-sm">
+            ⚡ Satura FFT (Burst)
+          </button>
+          <button id="btnReset" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40 text-slate-300 border border-slate-700 text-xs font-semibold transition">
+            ↺ Azzera
+          </button>
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] text-slate-400">Velocità:</span>
+            <input id="speedSlider" type="range" min="1" max="12" value="5" class="w-16 sm:w-20" />
+            <span id="speedLabel" class="font-mono-num text-[11px] text-slate-300 w-8 text-right">1.2x</span>
+          </div>
+        </div>
       </div>
     </div>
+  </header>
 
-    <div class="card">
-      <h2>Telemetria Strutturale [KR]</h2>
-      <div id="statsBox"></div>
+  <!-- BARRA TELEMETRIA SUPERIORE -->
+  <section class="border-b border-slate-800/80 bg-slate-900/55">
+    <div class="max-w-[1740px] mx-auto px-3 sm:px-5 py-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Primoriale P<sub>n</sub></span>
+        <span id="telPrimorial" class="font-mono-num font-semibold text-indigo-300 truncate cursor-help" title="">11# = 2.310</span>
+      </div>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Finestra W<sub>n</sub> = (p<sub>n</sub>, p<sub>n+1</sub>²)</span>
+        <span id="telWindow" class="font-mono-num font-semibold text-emerald-300">(11, 169)</span>
+      </div>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col">
+        <span id="telCutTitle" class="text-[10px] uppercase tracking-wider text-slate-400">Taglio Rami w<sub>max</sub></span>
+        <span id="telWmax" class="font-mono-num font-semibold text-cyan-300">A, B ≤ 168</span>
+      </div>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Partizione LPT S<sub>A</sub> ⊔ S<sub>B</sub></span>
+        <span id="telPartition" class="font-mono-num font-semibold text-slate-200 truncate text-[11px]">{2,3,11} ⊔ {5,7}</span>
+      </div>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-1.5 flex flex-col">
+        <span id="telEngineTitle" class="text-[10px] uppercase tracking-wider text-slate-400">Motore FFT / Hit Totali</span>
+        <span id="telFftInfo" class="font-mono-num font-semibold text-violet-300 truncate">N=512 · 0 hit</span>
+      </div>
+      <div class="bg-slate-950/80 border border-emerald-500/35 rounded-xl px-3 py-1.5 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-emerald-400/90">Scarti (gcd &gt; 1)</span>
+        <span id="telWaste" class="font-mono-num font-bold text-emerald-300">0 (0,00%)</span>
+      </div>
     </div>
+  </section>
 
-    <div class="card">
-      <h2>Interazione Diretta</h2>
-      <p class="hint">
-        • <b>Clic su una foglia blu:</b> cicla l'esponente endogeno q_p ∈ {1, 2, 3}.<br>
-        • <b>Clic su un nodo viola o sulla radice:</b> commuta l'operatore bilaterale (+ ↔ −).<br>
-        • <b>Passa il mouse:</b> ispeziona fattori, modulo M e primalità del nodo.
+  <!-- AREA PRINCIPALE A 3 COLONNE -->
+  <main class="max-w-[1740px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[320px_1fr_340px] gap-3 sm:gap-4 items-stretch">
+
+    <!-- COLONNA SINISTRA: PRIMI CERTIFICATI [KR] -->
+    <aside class="panel-glass rounded-2xl flex flex-col overflow-hidden order-2 lg:order-1 h-[460px] lg:h-[700px]">
+      <div class="px-3.5 py-3 border-b border-emerald-500/25 bg-emerald-950/25 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+              Primi Certificati [KR]
+            </h2>
+            <p class="text-[10px] text-emerald-300/80 mt-0.5">Finestra Garantita W<sub>n</sub> · Certificazione strutturale</p>
+          </div>
+          <div class="text-right">
+            <div id="countPrimesUnique" class="font-mono-num text-lg font-bold text-emerald-300 leading-none">0</div>
+            <div id="countPrimesHits" class="font-mono-num text-[10px] text-emerald-400/80 mt-0.5">0 hit</div>
+          </div>
+        </div>
+
+        <!-- Barra di Saturazione Finestra Garantita W_n -->
+        <div class="bg-slate-950/75 rounded-lg p-2 border border-emerald-500/25">
+          <div class="flex items-center justify-between text-[10px] font-mono-num mb-1">
+            <span class="text-emerald-300 font-semibold">Saturazione W<sub>n</sub></span>
+            <span id="satLabel" class="text-slate-200">0 / 0 primi in W<sub>n</sub></span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="satBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Ordinamento -->
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">Ordinamento:</span>
+          <div class="flex bg-slate-900 rounded-lg p-0.5 border border-slate-700/80">
+            <button id="sortPrimesChrono" class="px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-semibold">Recenti</button>
+            <button id="sortPrimesAsc" class="px-2 py-0.5 rounded text-slate-400 hover:text-slate-200">Crescente</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="listPrimes" class="flex-1 overflow-y-auto p-2.5 flex flex-wrap content-start gap-2">
+        <div class="w-full text-center text-xs text-slate-500 py-10 px-3">
+          In attesa dei primi certificati nella Finestra Garantita W<sub>n</sub>...
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLONNA CENTRALE: GRAFO DUALE + MINI-GRAFICO SPETTRO FFT -->
+    <section class="panel-glass rounded-2xl relative flex flex-col overflow-hidden order-1 lg:order-2 h-[640px] lg:h-[700px]">
+      <!-- Barra Legenda & Stato -->
+      <div class="px-3.5 py-2 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-950/55 z-10">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="flex items-center gap-1.5 text-slate-200">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 font-bold text-[10px]">×</span>
+            Rami (S<sub>A</sub>, S<sub>B</sub>)
+          </span>
+          <span id="legendCentralOp" class="flex items-center gap-1.5 text-slate-200">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-500/25 border border-indigo-400 text-indigo-300 font-bold text-[10px]">+</span>
+            Sintesi FFT (A + B)
+          </span>
+          <span class="flex items-center gap-1.5 text-emerald-300">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            ← Certificato [KR]
+          </span>
+          <span class="flex items-center gap-1.5" style="color: #F0C445;">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: #D4A017;"></span>
+            Non Certificato [EST] →
+          </span>
+        </div>
+        <div id="phaseStatus" class="font-mono-num text-cyan-300 text-[11px] font-medium">
+          Fase: Inizializzazione...
+        </div>
+      </div>
+
+      <!-- Canvas Principale (Albero / Stella) -->
+      <div id="canvasWrapper" class="relative flex-1 w-full min-h-[360px]">
+        <canvas id="raCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+        <!-- Tooltip interattivo su hover nodi -->
+        <div id="nodeTooltip" class="pointer-events-none hidden absolute z-20 max-w-xs bg-slate-950/95 border border-cyan-400/50 rounded-xl p-2.5 shadow-2xl text-xs backdrop-blur-md">
+          <div id="ttTitle" class="font-bold text-cyan-300 mb-1"></div>
+          <div id="ttBranch" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1"></div>
+          <div id="ttFormula" class="font-mono-num text-[11px] text-amber-300 mb-1 break-all"></div>
+          <div id="ttValue" class="font-mono-num text-[11px] text-slate-100 break-all"></div>
+        </div>
+      </div>
+
+      <!-- Mini-Grafico Spettro Additivo FFT m_+(x) (nascosto quando FFT è OFF) -->
+      <div id="fftPanel" class="border-t border-slate-800/90 bg-slate-950/80 px-3 py-2 flex flex-col gap-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <span class="font-semibold text-slate-300 flex items-center gap-2">
+            Spettro Additivo FFT <span class="font-mono-num text-indigo-300">m<sub>+</sub>(x) = F<sup>−1</sup>(F(I<sub>A</sub>) · F(I<sub>B</sub>))[x]</span>
+          </span>
+          <div class="flex items-center gap-3 font-mono-num">
+            <span class="text-emerald-400">■ Zona [KR] W<sub>n</sub></span>
+            <span style="color: #F0C445;">■ Esterno [EST]</span>
+            <span id="fftHoverInfo" class="text-slate-400">Passa sul grafico</span>
+          </div>
+        </div>
+        <div id="fftWrapper" class="relative w-full h-[96px]">
+          <canvas id="fftCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLONNA DESTRA: NON CERTIFICATI [EST] (COLORE SENAPE UNIFORME) -->
+    <aside class="panel-glass rounded-2xl flex flex-col overflow-hidden order-3 h-[460px] lg:h-[700px]">
+      <div class="px-3.5 py-3 border-b flex flex-col gap-2" style="border-color: rgba(212, 160, 23, 0.35); background: rgba(212, 160, 23, 0.08);">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" style="color: #F0C445;">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: #D4A017; box-shadow: 0 0 8px #D4A017;"></span>
+              Non Certificati [EST]
+            </h2>
+            <p class="text-[10px] mt-0.5" style="color: rgba(240, 196, 69, 0.85);">Coprimi esterni a W<sub>n</sub> · Scarti: 0,00%</p>
+          </div>
+          <div class="text-right">
+            <div id="countCoprimesUnique" class="font-mono-num text-lg font-bold leading-none" style="color: #F0C445;">0</div>
+            <div id="countCoprimesHits" class="font-mono-num text-[10px] mt-0.5" style="color: rgba(240, 196, 69, 0.8);">0 hit</div>
+          </div>
+        </div>
+
+        <!-- Riepilogo Primi (verifica esterna) vs Composti + Scarti 0,00% -->
+        <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono-num">
+          <div class="rounded-lg px-2 py-1 border" style="background: rgba(212, 160, 23, 0.14); border-color: rgba(212, 160, 23, 0.45); color: #F0C445;">
+            <span class="external-prime-num font-bold">Primi</span> (verifica esterna): <strong id="countExtPrimes">0</strong>
+          </div>
+          <div class="rounded-lg px-2 py-1 border" style="background: rgba(212, 160, 23, 0.10); border-color: rgba(212, 160, 23, 0.35); color: #F0C445;">
+            Composti: <strong id="countExtComposites">0</strong>
+          </div>
+        </div>
+
+        <!-- Badge Scarti 0,00% -->
+        <div class="flex items-center justify-between bg-emerald-950/45 border border-emerald-500/35 rounded-lg px-2.5 py-1 text-[10px]">
+          <span class="text-emerald-300 font-semibold">Scarti: 0,00% (gcd = 1)</span>
+          <span class="font-mono-num text-emerald-300/90">X ≥ p<sub>n+1</sub>² o X ≤ p<sub>n</sub></span>
+        </div>
+
+        <!-- Ordinamento -->
+        <div class="flex items-center justify-between text-[10px]">
+          <span class="text-slate-400">Ordinamento:</span>
+          <div class="flex bg-slate-900 rounded-lg p-0.5 border border-slate-700/80">
+            <button id="sortCoprimesChrono" class="px-2 py-0.5 rounded font-semibold" style="background: rgba(212, 160, 23, 0.25); color: #F0C445;">Recenti</button>
+            <button id="sortCoprimesAsc" class="px-2 py-0.5 rounded text-slate-400 hover:text-slate-200">Crescente</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="listCoprimes" class="flex-1 overflow-y-auto p-2.5 flex flex-wrap content-start gap-2">
+        <div class="w-full text-center text-xs text-slate-500 py-10 px-3">
+          In attesa dei coprimi esterni alla Finestra Garantita W<sub>n</sub>...
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- SCHEDA DESCRITTIVA IN FONDO AL GRAFICO -->
+  <footer class="max-w-[1740px] w-full mx-auto px-3 sm:px-4 pb-8 pt-1">
+    <article class="panel-glass rounded-2xl p-5 sm:p-6 border border-indigo-500/25 shadow-xl">
+      <div class="flex flex-wrap items-center gap-2.5 mb-3">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/40">REGIME [KR]</span>
+        <h2 class="text-base sm:text-lg font-bold text-slate-100 tracking-tight">
+          Forma Ra Additiva (via FFT) — Regime [KR] e Separazione [KR] / [EST]
+        </h2>
+      </div>
+
+      <p class="text-sm text-slate-300 leading-relaxed mb-4">
+        <strong class="text-indigo-300">Specializzazione:</strong> derivazione interna della Forma Ra ad Albero Binario specializzata per operare e saturare la Finestra Garantita <span class="font-mono-num text-emerald-300">W<sub>n</sub><sup>±</sup></span> tramite la sola somma <span class="font-mono-num text-cyan-300">X = A + B</span>, mantenendo per costruzione <span class="font-mono-num text-emerald-300">gcd(X, P<sub>n</sub>) = 1</span> (0,00% scarti).
       </p>
-    </div>
 
-    <div class="card">
-      <h2>Legenda Topologica</h2>
-      <div class="legend-item"><span class="dot" style="background:#38bdf8"></span> Foglie disgiunte (produttorie pure S_i)</div>
-      <div class="legend-item"><span class="dot" style="background:#8b5cf6"></span> Nodi operatori |U ± V| (Doppia Serratura)</div>
-      <div class="legend-item"><span class="dot" style="background:#22c55e"></span> Radice: Primo Certificato in W_n± [KR]</div>
-      <div class="legend-item"><span class="dot" style="background:#f97316"></span> Radice: Coprimo Esterno [EST] (0% scarti)</div>
-    </div>
-  </aside>
-</div>
+      <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-300">
+        <li class="bg-slate-950/65 border border-slate-800/90 rounded-xl p-3.5 leading-relaxed">
+          <strong class="text-emerald-300">Confinamento sui rami:</strong> taglia i due rami disgiunti a <span class="font-mono-num text-cyan-200">A, B ≤ w<sub>max</sub> = p<sub>n+1</sub>² − 1</span>, concentrando l'intera sintesi sulla finestra certificata.
+        </li>
+        <li class="bg-slate-950/65 border border-slate-800/90 rounded-xl p-3.5 leading-relaxed">
+          <strong class="text-indigo-300">Calcolo spettrale in O(W log W):</strong> ricava lo spettro additivo tramite convoluzione FFT (Cooley-Tukey radix-2) <span class="font-mono-num text-violet-200">m<sub>+</sub>(x) = F<sup>−1</sup>(F(I<sub>A</sub>) · F(I<sub>B</sub>))[x]</span>.
+        </li>
+        <li class="bg-slate-950/65 border border-slate-800/90 rounded-xl p-3.5 leading-relaxed">
+          <strong class="text-teal-300">Saturazione completa di W<sub>n</sub>:</strong> copre al <span class="font-mono-num text-emerald-300">100,00%</span> (0 buchi) tutti i primi di <span class="font-mono-num">W<sub>n</sub></span>, verificata da <span class="font-mono-num">37#</span> (251/251 primi in 0,0011 s) fino a <span class="font-mono-num">2.999#</span> (602.399/602.399 primi in 10,1072 s).
+        </li>
+        <li class="bg-slate-950/65 border border-slate-800/90 rounded-xl p-3.5 leading-relaxed">
+          <strong style="color: #F0C445;">Separazione Primi Certificati [KR] vs Non Certificati [EST]:</strong> a <strong class="text-emerald-300">sinistra</strong> entrano esclusivamente i primi in <span class="font-mono-num">W<sub>n</sub> = (p<sub>n</sub>, p<sub>n+1</sub>²)</span>, certificati strutturalmente senza alcun test esterno; a <strong style="color: #F0C445;">destra</strong> confluiscono tutti i coprimi esterni a <span class="font-mono-num">W<sub>n</sub></span>, dove eventuali numeri primi sono evidenziati tramite sottolineatura e verifica esterna Miller-Rabin.
+        </li>
+      </ul>
+    </article>
+  </footer>
 
-<script>
-(() => {
-  const PRIMES = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61];
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. COSTANTI PRIMORIALI & UTILITÀ ARITMETICA ESATTA (BigInt + Miller-Rabin)
+      // =========================================================================
+      const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53];
+      const NEXT_PRIMES = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59];
+      const SUPERSCRIPTS = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
 
-  // Miller-Rabin deterministico BigInt solo per etichettatura didattica (mai usato per generare o filtrare)
-  function modPow(base, exp, mod) {
-    let res = 1n;
-    base %= mod;
-    while (exp > 0n) {
-      if (exp & 1n) res = (res * base) % mod;
-      base = (base * base) % mod;
-      exp >>= 1n;
-    }
-    return res;
-  }
-  function isPrimeBig(n) {
-    if (n < 2n) return false;
-    const small = [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
-    for (const p of small) {
-      if (n === p) return true;
-      if (n % p === 0n) return false;
-    }
-    let d = n - 1n, s = 0n;
-    while ((d & 1n) === 0n) { d >>= 1n; s++; }
-    for (const a of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]) {
-      if (a >= n) continue;
-      let x = modPow(a, d, n);
-      if (x === 1n || x === n - 1n) continue;
-      let comp = true;
-      for (let r = 1n; r < s; r++) {
-        x = (x * x) % n;
-        if (x === n - 1n) { comp = false; break; }
+      function toSup(n) {
+        return String(n).split('').map(c => SUPERSCRIPTS[c] || c).join('');
       }
-      if (comp) return false;
-    }
-    return true;
-  }
 
-  function formatBig(v, maxLen = 14) {
-    const s = v.toString();
-    if (s.length <= maxLen) return s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    return s.slice(0, 6) + "…" + s.slice(-4) + ` (${s.length}c)`;
-  }
-
-  function primorial(n) {
-    let P = 1n;
-    for (let i = 0; i < n; i++) P *= BigInt(PRIMES[i]);
-    return P;
-  }
-
-  function foldCanon(x, P) {
-    const r = x % P;
-    return r <= P - r ? r : P - r;
-  }
-
-  let branches = 4;       // 2, 4, 8, 16
-  let levelN = 5;         // 11#
-  let viewMode = "tree";  // "tree" | "star"
-  let animActive = true;
-  let animPhase = 0;
-  let leaves = [];        // [{ factors: [{p, q}] }]
-  let ops = new Map();    // key "h-i" -> +1 | -1
-  let hitTargets = [];
-
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d");
-  const tooltip = document.getElementById("tooltip");
-  const selLevel = document.getElementById("selLevel");
-  const statsBox = document.getElementById("statsBox");
-
-  function populateLevels() {
-    selLevel.innerHTML = "";
-    for (let n = 2; n <= 17; n++) {
-      const opt = document.createElement("option");
-      opt.value = String(n);
-      opt.textContent = `${PRIMES[n - 1]}# (n=${n} primi)`;
-      if (n < branches) opt.disabled = true;
-      if (n === levelN) opt.selected = true;
-      selLevel.appendChild(opt);
-    }
-  }
-
-  function setCanonical11() {
-    branches = 4;
-    levelN = 5;
-    leaves = [
-      { factors: [{ p: 2, q: 1 }, { p: 11, q: 1 }] },
-      { factors: [{ p: 3, q: 2 }] },
-      { factors: [{ p: 5, q: 1 }] },
-      { factors: [{ p: 7, q: 1 }] }
-    ];
-    ops.clear();
-    ops.set("1-0", -1);
-    ops.set("1-1", -1);
-    ops.set("2-0", 1);
-    syncControls();
-    recomputeAndDraw();
-  }
-
-  function buildBalancedPartition(shuffle = false) {
-    if (levelN < branches) levelN = branches;
-    const active = PRIMES.slice(0, levelN);
-    if (shuffle) {
-      for (let i = active.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [active[i], active[j]] = [active[j], active[i]];
+      function gcdBig(a, b) {
+        let x = a < 0n ? -a : a;
+        let y = b < 0n ? -b : b;
+        while (y > 0n) {
+          const t = x % y;
+          x = y;
+          y = t;
+        }
+        return x;
       }
-    }
-    const groups = Array.from({ length: branches }, () => ({ factors: [], logSum: 0 }));
-    // Garantisce almeno 1 primo in ogni foglia (partizione stagna non vuota)
-    const sorted = shuffle ? active : [...active].sort((a, b) => b - a);
-    for (let i = 0; i < branches; i++) {
-      const p = sorted[i];
-      groups[i].factors.push({ p, q: 1 });
-      groups[i].logSum += Math.log(p);
-    }
-    for (let i = branches; i < sorted.length; i++) {
-      const p = sorted[i];
-      let best = 0;
-      for (let g = 1; g < branches; g++) {
-        if (groups[g].logSum < groups[best].logSum) best = g;
+
+      function isCoprimeNum(x, activePrimes) {
+        if (x <= 0) return false;
+        for (let i = 0; i < activePrimes.length; i++) {
+          if (x % activePrimes[i] === 0) return false;
+        }
+        return true;
       }
-      groups[best].factors.push({ p, q: 1 });
-      groups[best].logSum += Math.log(p);
-    }
-    leaves = groups.map(g => ({
-      factors: g.factors.sort((a, b) => a.p - b.p)
-    }));
-    ops.clear();
-    const depth = Math.round(Math.log2(branches));
-    for (let h = 1; h <= depth; h++) {
-      const count = branches >> h;
-      for (let i = 0; i < count; i++) {
-        ops.set(`${h}-${i}`, h === depth ? -1 : (i % 2 === 0 ? -1 : 1));
+
+      function modPow(base, exp, mod) {
+        let res = 1n;
+        let b = base % mod;
+        let e = exp;
+        while (e > 0n) {
+          if (e & 1n) res = (res * b) % mod;
+          b = (b * b) % mod;
+          e >>= 1n;
+        }
+        return res;
       }
-    }
-    syncControls();
-    recomputeAndDraw();
-  }
 
-  function syncControls() {
-    document.querySelectorAll("#branchGrid button").forEach(b => {
-      b.classList.toggle("active", Number(b.dataset.b) === branches);
-    });
-    populateLevels();
-  }
-
-  function leafLabel(leaf) {
-    return leaf.factors.map(f => f.q === 1 ? `${f.p}` : `${f.p}^${f.q}`).join("·");
-  }
-
-  function evaluateTree() {
-    const depth = Math.round(Math.log2(branches));
-    const levels = [];
-
-    // Livello 0: foglie disgiunte
-    const lvl0 = leaves.map((leaf, i) => {
-      let val = 1n, mod = 1n;
-      for (const f of leaf.factors) {
-        val *= BigInt(f.p) ** BigInt(f.q);
-        mod *= BigInt(f.p);
+      // Test di primalità Miller-Rabin deterministico per interi fino a 64+ bit (e probabilistico forte oltre)
+      function isProbablePrimeBig(n) {
+        if (n < 2n) return false;
+        const smallPrimes = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+        for (const p of smallPrimes) {
+          if (n === p) return true;
+          if (n % p === 0n) return false;
+        }
+        let d = n - 1n;
+        let s = 0n;
+        while ((d & 1n) === 0n) {
+          d >>= 1n;
+          s++;
+        }
+        const witnesses = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+        for (const a of witnesses) {
+          if (a >= n) break;
+          let x = modPow(a, d, n);
+          if (x === 1n || x === n - 1n) continue;
+          let composite = true;
+          for (let r = 1n; r < s; r++) {
+            x = (x * x) % n;
+            if (x === n - 1n) {
+              composite = false;
+              break;
+            }
+          }
+          if (composite) return false;
+        }
+        return true;
       }
-      return { h: 0, i, val, mod, label: leafLabel(leaf), factors: leaf.factors };
-    });
-    levels.push(lvl0);
 
-    // Livelli 1..depth con Doppia Serratura Gerarchica [KR]
-    for (let h = 1; h <= depth; h++) {
-      const prev = levels[h - 1];
-      const curr = [];
-      for (let i = 0; i < prev.length; i += 2) {
-        const L = prev[i];
-        const R = prev[i + 1];
-        const key = `${h}-${i / 2}`;
-        const sign = ops.get(key) ?? -1;
-        let U, V, formula;
-        if (h === 1) {
-          U = L.val;
-          V = R.val;
-          formula = `|${formatBig(U, 8)} ${sign > 0 ? "+" : "−"} ${formatBig(V, 8)}|`;
+      function smallFactorizeBig(n) {
+        if (n <= 1n) return '±1';
+        if (n > 1000000000000n) return 'Composto BigInt';
+        let rem = Number(n);
+        const parts = [];
+        for (let d = 2; d * d <= rem && d <= 20000; d++) {
+          if (rem % d === 0) {
+            let cnt = 0;
+            while (rem % d === 0) {
+              rem = Math.floor(rem / d);
+              cnt++;
+            }
+            parts.push(cnt > 1 ? `${d}${toSup(cnt)}` : `${d}`);
+          }
+        }
+        if (rem > 1) parts.push(`${rem}`);
+        return parts.join('·');
+      }
+
+      function formatBigIntShort(val) {
+        const s = val.toString();
+        if (s.length <= 9) return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return `${s.slice(0, 4)}…${s.slice(-3)} (${s.length}c)`;
+      }
+
+      function formatBigIntFull(val) {
+        return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      // =========================================================================
+      // 2. MOTORE FFT COOLEY-TUKEY RADIX-2 (CONVOLUZIONE SPETTRALE ADDITIVA)
+      // =========================================================================
+      function fftRadix2(re, im, invert) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) {
+            let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+            tmp = im[i]; im[i] = im[j]; im[j] = tmp;
+          }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+          const ang = (2 * Math.PI / len) * (invert ? -1 : 1);
+          const wlenRe = Math.cos(ang);
+          const wlenIm = Math.sin(ang);
+          for (let i = 0; i < n; i += len) {
+            let wRe = 1, wIm = 0;
+            const half = len >> 1;
+            for (let j = 0; j < half; j++) {
+              const uRe = re[i + j], uIm = im[i + j];
+              const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+              const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+              re[i + j] = uRe + vRe;
+              im[i + j] = uIm + vIm;
+              re[i + j + half] = uRe - vRe;
+              im[i + j + half] = uIm - vIm;
+              const nextRe = wRe * wlenRe - wIm * wlenIm;
+              wIm = wRe * wlenIm + wIm * wlenRe;
+              wRe = nextRe;
+            }
+          }
+        }
+        if (invert) {
+          for (let i = 0; i < n; i++) {
+            re[i] /= n;
+            im[i] /= n;
+          }
+        }
+      }
+
+      function convolveFFT(arrA, arrB) {
+        const needed = arrA.length + arrB.length;
+        let n = 1;
+        while (n < needed) n <<= 1;
+        const reA = new Float64Array(n);
+        const imA = new Float64Array(n);
+        const reB = new Float64Array(n);
+        const imB = new Float64Array(n);
+        for (let i = 0; i < arrA.length; i++) reA[i] = arrA[i];
+        for (let i = 0; i < arrB.length; i++) reB[i] = arrB[i];
+
+        fftRadix2(reA, imA, false);
+        fftRadix2(reB, imB, false);
+        for (let i = 0; i < n; i++) {
+          const r = reA[i] * reB[i] - imA[i] * imB[i];
+          const im = reA[i] * imB[i] + imA[i] * reB[i];
+          reA[i] = r;
+          imA[i] = im;
+        }
+        fftRadix2(reA, imA, true);
+
+        const out = new Int32Array(n);
+        for (let i = 0; i < n; i++) out[i] = Math.round(reA[i]);
+        return { spectrum: out, fftSize: n };
+      }
+
+      // Partizione Greedy LPT in due insiemi disgiunti S_A e S_B
+      function partitionLPT(primes) {
+        if (primes.length === 1) return { S_A: [primes[0]], S_B: [1] };
+        const sorted = [...primes].sort((a, b) => b - a);
+        const S_A = [], S_B = [];
+        let wA = 0, wB = 0;
+        for (const p of sorted) {
+          const lp = Math.log(p);
+          if (wA <= wB) { S_A.push(p); wA += lp; }
+          else { S_B.push(p); wB += lp; }
+        }
+        S_A.sort((a, b) => a - b);
+        S_B.sort((a, b) => a - b);
+        return { S_A, S_B };
+      }
+
+      // Genera prodotti lisci <= limit dai primi di un ramo
+      function generateSmoothValues(primes, limit) {
+        if (primes.length === 1 && primes[0] === 1) return [1];
+        const results = [];
+        function dfs(idx, cur) {
+          if (idx === primes.length) {
+            results.push(cur);
+            return;
+          }
+          const p = primes[idx];
+          let v = cur;
+          while (v <= limit) {
+            dfs(idx + 1, v);
+            v *= p;
+          }
+        }
+        dfs(0, 1);
+        results.sort((a, b) => a - b);
+        return results;
+      }
+
+      function factorizeOverSet(val, primeSet) {
+        const expMap = new Map();
+        let rem = val;
+        for (const p of primeSet) {
+          if (p <= 1) continue;
+          let e = 0;
+          while (rem % p === 0) {
+            rem = Math.floor(rem / p);
+            e++;
+          }
+          if (e > 0) expMap.set(p, e);
+        }
+        return expMap;
+      }
+
+      // =========================================================================
+      // 3. RIFERIMENTI DOM & STATO GLOBALE
+      // =========================================================================
+      const el = {
+        logoBadge: document.getElementById('logoBadge'),
+        mainTitle: document.getElementById('mainTitle'),
+        modePill: document.getElementById('modePill'),
+        btnToggleFft: document.getElementById('btnToggleFft'),
+        fftSwitchTrack: document.getElementById('fftSwitchTrack'),
+        fftSwitchKnob: document.getElementById('fftSwitchKnob'),
+        fftSwitchLabel: document.getElementById('fftSwitchLabel'),
+        btnViewTree: document.getElementById('btnViewTree'),
+        btnViewStar: document.getElementById('btnViewStar'),
+        primorialSlider: document.getElementById('primorialSlider'),
+        primorialLabel: document.getElementById('primorialLabel'),
+        nodeCountSelect: document.getElementById('nodeCountSelect'),
+        directModeBadge: document.getElementById('directModeBadge'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        playIcon: document.getElementById('playIcon'),
+        playText: document.getElementById('playText'),
+        btnStep: document.getElementById('btnStep'),
+        btnBurst: document.getElementById('btnBurst'),
+        btnReset: document.getElementById('btnReset'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedLabel: document.getElementById('speedLabel'),
+        telPrimorial: document.getElementById('telPrimorial'),
+        telWindow: document.getElementById('telWindow'),
+        telCutTitle: document.getElementById('telCutTitle'),
+        telWmax: document.getElementById('telWmax'),
+        telPartition: document.getElementById('telPartition'),
+        telEngineTitle: document.getElementById('telEngineTitle'),
+        telFftInfo: document.getElementById('telFftInfo'),
+        telWaste: document.getElementById('telWaste'),
+        countPrimesUnique: document.getElementById('countPrimesUnique'),
+        countPrimesHits: document.getElementById('countPrimesHits'),
+        satLabel: document.getElementById('satLabel'),
+        satBar: document.getElementById('satBar'),
+        sortPrimesChrono: document.getElementById('sortPrimesChrono'),
+        sortPrimesAsc: document.getElementById('sortPrimesAsc'),
+        listPrimes: document.getElementById('listPrimes'),
+        legendCentralOp: document.getElementById('legendCentralOp'),
+        phaseStatus: document.getElementById('phaseStatus'),
+        canvasWrapper: document.getElementById('canvasWrapper'),
+        canvas: document.getElementById('raCanvas'),
+        nodeTooltip: document.getElementById('nodeTooltip'),
+        ttTitle: document.getElementById('ttTitle'),
+        ttBranch: document.getElementById('ttBranch'),
+        ttFormula: document.getElementById('ttFormula'),
+        ttValue: document.getElementById('ttValue'),
+        fftPanel: document.getElementById('fftPanel'),
+        fftHoverInfo: document.getElementById('fftHoverInfo'),
+        fftWrapper: document.getElementById('fftWrapper'),
+        fftCanvas: document.getElementById('fftCanvas'),
+        countCoprimesUnique: document.getElementById('countCoprimesUnique'),
+        countCoprimesHits: document.getElementById('countCoprimesHits'),
+        countExtPrimes: document.getElementById('countExtPrimes'),
+        countExtComposites: document.getElementById('countExtComposites'),
+        sortCoprimesChrono: document.getElementById('sortCoprimesChrono'),
+        sortCoprimesAsc: document.getElementById('sortCoprimesAsc'),
+        listCoprimes: document.getElementById('listCoprimes')
+      };
+
+      const state = {
+        primorialIdx: 4, // 11#
+        nodeMode: 'auto',
+        viewMode: 'tree',
+        fftEnabled: true,
+        playing: true,
+        speed: 1.25,
+        phase: 0,
+        phaseProgress: 0,
+        dispatched: false,
+        hoveredNode: null,
+        sortPrimes: 'chrono',
+        sortCoprimes: 'chrono',
+        cycleCount: 0,
+        levelData: null,
+        tree: null,
+        certifiedMap: new Map(),
+        externalMap: new Map(),
+        certifiedHits: 0,
+        externalHits: 0,
+        wasteCount: 0,
+        orderSeq: 0,
+        lastAddedKey: null
+      };
+
+      // =========================================================================
+      // 4. PREPARAZIONE LIVELLO, COSTRUZIONE CICLI, LISTE & TELEMETRIA
+      // =========================================================================
+      function getAutoLeafCount(n) {
+        if (n <= 2) return 2;
+        if (n <= 5) return 4;
+        if (n <= 10) return 8;
+        return 16;
+      }
+
+      function getEffectiveLeafCount() {
+        const n = state.primorialIdx + 1;
+        if (state.nodeMode === 'auto') return getAutoLeafCount(n);
+        return parseInt(state.nodeMode, 10);
+      }
+
+      function updateNodeDropdownOptions() {
+        const n = state.primorialIdx + 1;
+        const autoCount = getAutoLeafCount(n);
+        el.nodeCountSelect.options[0].textContent = `Auto (${autoCount})`;
+      }
+
+      function updateModeUI() {
+        if (state.fftEnabled) {
+          el.btnToggleFft.setAttribute('aria-checked', 'true');
+          el.fftSwitchTrack.className = 'fft-switch bg-emerald-500/90 border border-emerald-300/60 px-0.5';
+          el.fftSwitchKnob.className = 'fft-switch-knob translate-x-[20px]';
+          el.fftSwitchLabel.textContent = 'ON';
+          el.fftSwitchLabel.className = 'font-mono-num text-[11px] font-bold text-emerald-300 w-7 text-left';
+          el.logoBadge.textContent = 'Ra+';
+          el.mainTitle.textContent = 'Forma Ra Additiva (via FFT) — Albero Binario & Stella Polare';
+          el.modePill.textContent = '[KR] X = A + B';
+          el.modePill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35';
+          el.directModeBadge.classList.add('hidden');
+          el.btnBurst.classList.remove('hidden');
+          el.fftPanel.classList.remove('hidden');
+          el.telCutTitle.textContent = 'Taglio Rami w_max';
+          el.telEngineTitle.textContent = 'Motore FFT / Hit Totali';
+          el.legendCentralOp.innerHTML = '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-indigo-500/25 border border-indigo-400 text-indigo-300 font-bold text-[10px]">+</span> Sintesi FFT (A + B)';
         } else {
-          // Doppia Serratura Gerarchica: |M_R * V_L ± M_L * V_R| (0,00% scarti garantito)
-          U = R.mod * L.val;
-          V = L.mod * R.val;
-          formula = `|${formatBig(R.mod, 6)}·${formatBig(L.val, 6)} ${sign > 0 ? "+" : "−"} ${formatBig(L.mod, 6)}·${formatBig(R.val, 6)}|`;
+          el.btnToggleFft.setAttribute('aria-checked', 'false');
+          el.fftSwitchTrack.className = 'fft-switch bg-slate-700 border border-slate-500 px-0.5';
+          el.fftSwitchKnob.className = 'fft-switch-knob translate-x-0';
+          el.fftSwitchLabel.textContent = 'OFF';
+          el.fftSwitchLabel.className = 'font-mono-num text-[11px] font-bold text-slate-400 w-7 text-left';
+          el.logoBadge.textContent = 'Ra±';
+          el.mainTitle.textContent = 'Forma Ra Bilaterale — Albero Binario & Stella Polare';
+          el.modePill.textContent = '[KR]/[EST] X = |U ± V|';
+          el.modePill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono-num font-bold bg-violet-500/15 text-violet-300 border border-violet-400/35';
+          el.directModeBadge.classList.remove('hidden');
+          el.btnBurst.classList.add('hidden');
+          el.fftPanel.classList.add('hidden');
+          el.telCutTitle.textContent = 'Regime Operativo';
+          el.telEngineTitle.textContent = 'Motore BigInt / Hit Totali';
+          el.legendCentralOp.innerHTML = '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-violet-500/25 border border-violet-400 text-violet-300 font-bold text-[10px]">±</span> Sintesi Bilaterale |U ± V|';
         }
-        const sumVal = U + V;
-        const diffVal = U >= V ? U - V : V - U;
-        const val = sign > 0 ? sumVal : diffVal;
-        const mod = L.mod * R.mod;
-        curr.push({ h, i: i / 2, key, sign, U, V, sumVal, diffVal, val, mod, formula, left: L, right: R });
       }
-      levels.push(curr);
-    }
-    return levels;
-  }
 
-  let cachedLevels = null;
+      function prepareLevel() {
+        const idx = state.primorialIdx;
+        const activePrimes = PRIMES.slice(0, idx + 1);
+        const p_n = PRIMES[idx];
+        const p_next = NEXT_PRIMES[idx];
+        const wnMin = p_n;
+        const wnMax = p_next * p_next;
+        const wMax = wnMax - 1;
 
-  function recomputeAndDraw() {
-    cachedLevels = evaluateTree();
-    const root = cachedLevels[cachedLevels.length - 1][0];
-    const P = primorial(levelN);
-    const pn = BigInt(PRIMES[levelN - 1]);
-    const pnNext = BigInt(PRIMES[levelN]);
-    const wMax = pnNext * pnNext;
-    const folded = foldCanon(root.val, P);
-    const inWn = root.val > pn && root.val < wMax;
-    const isP = isPrimeBig(root.val);
+        let Pn = 1n;
+        for (const p of activePrimes) Pn *= BigInt(p);
 
-    document.getElementById("telPlus").textContent = formatBig(root.sumVal, 14);
-    document.getElementById("telMinus").textContent = formatBig(root.diffVal, 14);
-    document.getElementById("telFold").textContent = formatBig(folded, 14);
+        const { S_A, S_B } = partitionLPT(activePrimes);
 
-    statsBox.innerHTML = `
-      <div class="stat-row"><span>Primoriale P_n</span><span class="stat-val">${PRIMES[levelN-1]}# (${P.toString().length} cifre)</span></div>
-      <div class="stat-row"><span>Finestra W_n±</span><span class="stat-val">(${pn}, ${wMax})</span></div>
-      <div class="stat-row"><span>Ramificazioni 2^k</span><span class="stat-val">${branches} foglie (k=${Math.round(Math.log2(branches))})</span></div>
-      <div class="stat-row"><span>Valore Radice X</span><span class="stat-val">${formatBig(root.val, 14)}</span></div>
-      <div class="stat-row"><span>Regime</span><span class="stat-val" style="color:${inWn ? "#22c55e" : "#f97316"}">${inWn ? "[KR] Certificato in W_n" : "[EST] Coprimo Esterno"}</span></div>
-      <div class="stat-row"><span>Primalità X</span><span class="stat-val" style="color:${isP ? "#22c55e" : "#a855f7"}">${isP ? "Primo Assoluto" : "Composto Coprimo"}</span></div>
-    `;
-    draw();
-  }
+        // Conta i primi reali presenti nella Finestra Garantita W_n = (p_n, p_{n+1}^2)
+        const wnPrimesSet = new Set();
+        for (let x = wnMin + 1; x < wnMax; x++) {
+          if (isCoprimeNum(x, activePrimes)) wnPrimesSet.add(x);
+        }
 
-  function draw() {
-    if (!cachedLevels) return;
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        let spectrum = null;
+        let fftSize = 0;
+        const pairs = [];
 
-    const W = rect.width;
-    const H = rect.height;
-    ctx.clearRect(0, 0, W, H);
-    hitTargets = [];
+        if (state.fftEnabled) {
+          const valsA = generateSmoothValues(S_A, wMax);
+          const valsB = generateSmoothValues(S_B, wMax);
 
-    const depth = cachedLevels.length - 1;
-    const P = primorial(levelN);
-    const pn = BigInt(PRIMES[levelN - 1]);
-    const wMax = BigInt(PRIMES[levelN]) * BigInt(PRIMES[levelN]);
-    const root = cachedLevels[depth][0];
-    const rootInWn = root.val > pn && root.val < wMax;
+          const arrA = new Uint8Array(wMax + 1);
+          const arrB = new Uint8Array(wMax + 1);
+          for (const a of valsA) arrA[a] = 1;
+          for (const b of valsB) arrB[b] = 1;
 
-    // Etichetta finestra in alto a sinistra
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "600 12px ui-monospace, monospace";
-    ctx.fillText(`W_${levelN}± = (${pn}, ${wMax})  |  ${viewMode === "tree" ? "Albero Binario" : "Stella Radiale Polare"} (${branches} rami)`, 16, 24);
+          const conv = convolveFFT(arrA, arrB);
+          spectrum = conv.spectrum;
+          fftSize = conv.fftSize;
 
-    if (viewMode === "tree") {
-      const padX = Math.max(28, W * 0.05);
-      const topY = 66;
-      const botY = H - 64;
-      const stepY = depth > 0 ? (botY - topY) / depth : 0;
+          // Raccoglie coppie valide a zero scarti (gcd(a + b, P_n) = 1)
+          const wnPairs = [];
+          const extPairs = [];
+          const maxBCheck = Math.min(valsB.length, 220);
+          const maxACheck = Math.min(valsA.length, 220);
 
-      // Calcolo posizioni nodi
-      for (let h = 0; h <= depth; h++) {
-        const arr = cachedLevels[h];
-        const y = topY + h * stepY;
-        // Linea guida orizzontale tratteggiata
+          for (let i = 0; i < maxACheck; i++) {
+            const a = valsA[i];
+            for (let j = 0; j < maxBCheck; j++) {
+              const b = valsB[j];
+              const sum = a + b;
+              if (sum <= wnMin) continue;
+              if (!isCoprimeNum(sum, activePrimes)) continue;
+              if (sum < wnMax) {
+                wnPairs.push({ a, b, sum });
+              } else if (sum <= Math.floor(wnMax * 1.45) && extPairs.length < 180) {
+                extPairs.push({ a, b, sum });
+              }
+            }
+          }
+
+          // Mescolamento deterministico alternando coppie in W_n e fuori W_n per un flusso vario
+          wnPairs.sort((u, v) => ((u.sum * 2654435761) >>> 0) - ((v.sum * 2654435761) >>> 0));
+          extPairs.sort((u, v) => ((u.sum * 2246822519) >>> 0) - ((v.sum * 2246822519) >>> 0));
+
+          const maxLen = Math.max(wnPairs.length, extPairs.length);
+          let ei = 0;
+          for (let wi = 0; wi < wnPairs.length; wi++) {
+            pairs.push(wnPairs[wi]);
+            if (wi % 3 === 2 && ei < extPairs.length) {
+              pairs.push(extPairs[ei++]);
+            }
+          }
+          while (ei < extPairs.length && pairs.length < maxLen + 80) {
+            pairs.push(extPairs[ei++]);
+          }
+          if (pairs.length === 0) {
+            pairs.push({ a: 2, b: 1, sum: 3 });
+          }
+        }
+
+        state.levelData = {
+          activePrimes,
+          p_n,
+          p_next,
+          Pn,
+          wnMin,
+          wnMax,
+          wMax,
+          S_A,
+          S_B,
+          spectrum,
+          fftSize,
+          pairs,
+          pairCursor: 0,
+          wnPrimesSet,
+          wnPrimesCount: wnPrimesSet.size
+        };
+
+        el.primorialLabel.textContent = `${p_n}#`;
+      }
+
+      // Costruisce l'albero binario a 2^k foglie per il ciclo corrente, con alternanza dinamica nelle parentesi graffe
+      function buildTreeFromBranches(branchAPrimes, expMapA, branchBPrimes, expMapB, finalOp, leafCount) {
+        const halfLeaves = leafCount / 2;
+        const depth = Math.round(Math.log2(leafCount));
+        const rot = state.cycleCount;
+
+        // Distribuisce i primi di un ramo sulle sue foglie con rotazione ciclica ad ogni ciclo
+        function buildHalfLeaves(primesList, expMap, branchName, startIdx) {
+          const buckets = Array.from({ length: halfLeaves }, () => []);
+          const rotated = primesList.length > 0
+            ? primesList.map((_, i) => primesList[(i + rot) % primesList.length])
+            : [1];
+
+          for (let i = 0; i < rotated.length; i++) {
+            buckets[i % halfLeaves].push(rotated[i]);
+          }
+
+          return buckets.map((bucket, idx) => {
+            let val = 1n;
+            const terms = [];
+            const activePrimesInLeaf = [];
+
+            for (const p of bucket) {
+              if (p === 1) continue;
+              const e = expMap.get(p) || 0;
+              if (e > 0) {
+                val *= BigInt(p) ** BigInt(e);
+                terms.push(e > 1 ? `${p}${toSup(e)}` : `${p}`);
+                activePrimesInLeaf.push(p);
+              }
+            }
+
+            const displayTerms = terms.length > 0
+              ? terms
+              : (bucket.length > 0 && bucket[0] !== 1 ? ['1'] : ['1']);
+
+            return {
+              id: `L0_${startIdx + idx}`,
+              level: 0,
+              index: startIdx + idx,
+              branch: branchName,
+              primes: activePrimesInLeaf.length > 0 ? activePrimesInLeaf : [1],
+              braceText: `{${displayTerms.join(',')}}`,
+              val,
+              op: '×',
+              formula: terms.length > 0 ? terms.join(' × ') : '1 (neutro)'
+            };
+          });
+        }
+
+        const leavesA = buildHalfLeaves(branchAPrimes, expMapA, 'S_A', 0);
+        const leavesB = buildHalfLeaves(branchBPrimes, expMapB, 'S_B', halfLeaves);
+        const levels = [leavesA.concat(leavesB)];
+
+        for (let lv = 1; lv <= depth; lv++) {
+          const prev = levels[lv - 1];
+          const cur = [];
+          const isFinal = lv === depth;
+          for (let i = 0; i < prev.length; i += 2) {
+            const left = prev[i];
+            const right = prev[i + 1];
+            let val;
+            let op;
+            let formula;
+            if (isFinal) {
+              op = finalOp;
+              if (finalOp === '+') {
+                val = left.val + right.val;
+                formula = `${formatBigIntShort(left.val)} + ${formatBigIntShort(right.val)}`;
+              } else {
+                val = left.val >= right.val ? left.val - right.val : right.val - left.val;
+                formula = `|${formatBigIntShort(left.val)} − ${formatBigIntShort(right.val)}|`;
+              }
+            } else {
+              op = '×';
+              val = left.val * right.val;
+              formula = `${formatBigIntShort(left.val)} × ${formatBigIntShort(right.val)}`;
+            }
+            cur.push({
+              id: `L${lv}_${i / 2}`,
+              level: lv,
+              index: i / 2,
+              branch: isFinal ? 'S_A ⊔ S_B' : left.branch,
+              val,
+              op,
+              formula,
+              left,
+              right
+            });
+          }
+          levels.push(cur);
+        }
+
+        const outputNode = levels[depth][0];
+        const A = outputNode.left.val;
+        const B = outputNode.right.val;
+        const X = outputNode.val;
+
+        const ld = state.levelData;
+        const inWn = X > BigInt(ld.wnMin) && X < BigInt(ld.wnMax);
+        const isPrime = inWn ? true : isProbablePrimeBig(X);
+        const resultType = inWn ? 'certified' : 'external';
+
+        return {
+          depth,
+          levels,
+          leafCount,
+          outputNode,
+          A,
+          B,
+          X,
+          finalOp,
+          isPrime,
+          resultType,
+          exitLeft: { x: 0, y: 0 },
+          exitRight: { x: 0, y: 0 }
+        };
+      }
+
+      function buildNextCycle() {
+        const ld = state.levelData;
+        if (!ld) return;
+
+        const leafCount = getEffectiveLeafCount();
+        state.cycleCount++;
+        state.phase = 0;
+        state.phaseProgress = 0;
+        state.dispatched = false;
+
+        if (state.fftEnabled) {
+          const pair = ld.pairs[ld.pairCursor % ld.pairs.length];
+          ld.pairCursor++;
+
+          const swapSides = state.cycleCount % 2 === 1;
+          const setLeft = swapSides ? ld.S_B : ld.S_A;
+          const setRight = swapSides ? ld.S_A : ld.S_B;
+          const valLeft = swapSides ? pair.b : pair.a;
+          const valRight = swapSides ? pair.a : pair.b;
+
+          const expLeft = factorizeOverSet(valLeft, setLeft);
+          const expRight = factorizeOverSet(valRight, setRight);
+
+          state.tree = buildTreeFromBranches(setLeft, expLeft, setRight, expRight, '+', leafCount);
+        } else {
+          // Modalità Diretta Bilaterale |U ± V| a 0,00% scarti con partizione dinamica disgiunta
+          const primes = ld.activePrimes;
+          let partA = [], partB = [];
+          if (primes.length === 1) {
+            partA = [2];
+            partB = [1];
+          } else {
+            // Rotazione e partizione bilanciata pseudo-casuale ma sempre stagna e non vuota
+            const maskSeed = (state.cycleCount * 2654435761) >>> 0;
+            for (let i = 0; i < primes.length; i++) {
+              const bit = ((maskSeed >> (i % 16)) ^ (i + state.cycleCount)) & 1;
+              if (bit === 0) partA.push(primes[i]);
+              else partB.push(primes[i]);
+            }
+            if (partA.length === 0) partA.push(partB.pop());
+            if (partB.length === 0) partB.push(partA.pop());
+          }
+
+          const expA = new Map();
+          const expB = new Map();
+          for (let i = 0; i < partA.length; i++) {
+            const p = partA[i];
+            const e = (p <= 5 && ((state.cycleCount + i) % 4 === 0)) ? 2 : 1;
+            expA.set(p, e);
+          }
+          for (let i = 0; i < partB.length; i++) {
+            const p = partB[i];
+            const e = (p <= 5 && ((state.cycleCount + i) % 5 === 0)) ? 2 : 1;
+            expB.set(p, e);
+          }
+
+          const op = state.cycleCount % 2 === 0 ? '+' : '−';
+          state.tree = buildTreeFromBranches(partA, expA, partB, expB, op, leafCount);
+        }
+      }
+
+      function recordResult(valBig, weight = 1, shouldRender = true) {
+        const ld = state.levelData;
+        if (!ld) return;
+
+        // Verifica di sicurezza sui postulati (scarto = gcd(X, Pn) > 1)
+        if (valBig <= 0n || gcdBig(valBig, ld.Pn) > 1n) {
+          state.wasteCount += weight;
+          return;
+        }
+
+        const key = valBig.toString();
+        const inWn = valBig > BigInt(ld.wnMin) && valBig < BigInt(ld.wnMax);
+        state.orderSeq++;
+        state.lastAddedKey = key;
+
+        if (inWn) {
+          state.certifiedHits += weight;
+          const existing = state.certifiedMap.get(key);
+          if (existing) {
+            existing.count += weight;
+            existing.order = state.orderSeq;
+          } else {
+            state.certifiedMap.set(key, { val: valBig, count: weight, order: state.orderSeq });
+          }
+        } else {
+          state.externalHits += weight;
+          const existing = state.externalMap.get(key);
+          if (existing) {
+            existing.count += weight;
+            existing.order = state.orderSeq;
+          } else {
+            const isPrime = isProbablePrimeBig(valBig);
+            const factors = isPrime ? '' : (valBig === 1n ? 'Unità ±1 · chiusura' : smallFactorizeBig(valBig));
+            state.externalMap.set(key, {
+              val: valBig,
+              count: weight,
+              order: state.orderSeq,
+              isPrime,
+              factors
+            });
+          }
+        }
+
+        if (shouldRender) renderLists();
+      }
+
+      function renderLists() {
+        const ld = state.levelData;
+        if (!ld) return;
+
+        // 1. Primi Certificati [KR] (Sinistra)
+        const certItems = Array.from(state.certifiedMap.values());
+        if (state.sortPrimes === 'asc') {
+          certItems.sort((a, b) => (a.val < b.val ? -1 : a.val > b.val ? 1 : 0));
+        } else {
+          certItems.sort((a, b) => b.order - a.order);
+        }
+
+        el.countPrimesUnique.textContent = certItems.length.toLocaleString('it-IT');
+        el.countPrimesHits.textContent = `${state.certifiedHits.toLocaleString('it-IT')} hit`;
+
+        const satPct = ld.wnPrimesCount > 0 ? Math.min(100, (certItems.length / ld.wnPrimesCount) * 100) : 0;
+        el.satLabel.textContent = `${certItems.length} / ${ld.wnPrimesCount} (${satPct.toFixed(1)}%)`;
+        el.satBar.style.width = `${satPct.toFixed(1)}%`;
+
+        if (certItems.length === 0) {
+          el.listPrimes.innerHTML = '<div class="w-full text-center text-xs text-slate-500 py-10 px-3">In attesa dei primi certificati nella Finestra Garantita W<sub>n</sub>...</div>';
+        } else {
+          const cap = certItems.slice(0, 260);
+          el.listPrimes.innerHTML = cap.map(item => {
+            const k = item.val.toString();
+            const flash = k === state.lastAddedKey ? ' flash-prime' : '';
+            const mult = item.count > 1 ? `<span class="text-[9px] text-emerald-400/90 ml-1">×${item.count}</span>` : '';
+            return `<div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/45 text-emerald-200 font-mono-num text-xs font-bold flex items-center${flash}" title="Primo Certificato [KR] in Wₙ: ${formatBigIntFull(item.val)}">${formatBigIntShort(item.val)}${mult}</div>`;
+          }).join('');
+        }
+
+        // 2. Non Certificati [EST] (Destra — colore senape uniforme)
+        const extItems = Array.from(state.externalMap.values());
+        let extPrimesCnt = 0;
+        let extCompCnt = 0;
+        for (const it of extItems) {
+          if (it.isPrime) extPrimesCnt++;
+          else extCompCnt++;
+        }
+
+        if (state.sortCoprimes === 'asc') {
+          extItems.sort((a, b) => (a.val < b.val ? -1 : a.val > b.val ? 1 : 0));
+        } else {
+          extItems.sort((a, b) => b.order - a.order);
+        }
+
+        el.countCoprimesUnique.textContent = extItems.length.toLocaleString('it-IT');
+        el.countCoprimesHits.textContent = `${state.externalHits.toLocaleString('it-IT')} hit`;
+        el.countExtPrimes.textContent = extPrimesCnt.toLocaleString('it-IT');
+        el.countExtComposites.textContent = extCompCnt.toLocaleString('it-IT');
+
+        if (extItems.length === 0) {
+          el.listCoprimes.innerHTML = '<div class="w-full text-center text-xs text-slate-500 py-10 px-3">In attesa dei coprimi esterni alla Finestra Garantita W<sub>n</sub>...</div>';
+        } else {
+          const cap = extItems.slice(0, 220);
+          el.listCoprimes.innerHTML = cap.map(item => {
+            const k = item.val.toString();
+            const flash = k === state.lastAddedKey ? ' flash-coprime' : '';
+            const mult = item.count > 1 ? `<span class="coprime-badge px-1 rounded text-[9px] ml-1.5">×${item.count}</span>` : '';
+            const numCls = item.isPrime ? 'external-prime-num font-extrabold' : 'font-bold';
+            const sub = item.isPrime
+              ? '<span class="text-[9px] opacity-90 block leading-tight mt-0.5">Primo · verifica esterna</span>'
+              : `<span class="text-[9px] opacity-80 block leading-tight mt-0.5">${item.factors}</span>`;
+            return `<div class="coprime-card px-2.5 py-1.5 rounded-lg font-mono-num text-xs${flash}" title="Non Certificato [EST]: ${formatBigIntFull(item.val)}"><div class="flex items-center"><span class="${numCls}">${formatBigIntShort(item.val)}</span>${mult}</div>${sub}</div>`;
+          }).join('');
+        }
+      }
+
+      function updateTelemetry() {
+        const ld = state.levelData;
+        if (!ld) return;
+        const totalHits = state.certifiedHits + state.externalHits;
+
+        el.telPrimorial.textContent = `${ld.p_n}# = ${formatBigIntShort(ld.Pn)}`;
+        el.telPrimorial.title = `${ld.p_n}# = ${formatBigIntFull(ld.Pn)}`;
+        el.telWindow.textContent = `(${ld.wnMin}, ${ld.wnMax.toLocaleString('it-IT')})`;
+        el.telPartition.textContent = `{${ld.S_A.join(',')}} ⊔ {${ld.S_B.join(',')}}`;
+
+        if (state.fftEnabled) {
+          el.telWmax.textContent = `A, B ≤ ${ld.wMax.toLocaleString('it-IT')}`;
+          el.telFftInfo.textContent = `N=${ld.fftSize} · ${totalHits.toLocaleString('it-IT')} hit`;
+        } else {
+          el.telWmax.textContent = `|U ± V| (BigInt)`;
+          el.telFftInfo.textContent = `Ciclo #${state.cycleCount} · ${totalHits.toLocaleString('it-IT')} hit`;
+        }
+
+        const wastePct = totalHits + state.wasteCount > 0
+          ? ((state.wasteCount / (totalHits + state.wasteCount)) * 100).toFixed(2).replace('.', ',')
+          : '0,00';
+        el.telWaste.textContent = `${state.wasteCount} (${wastePct}%)`;
+      }
+
+      function runBurst() {
+        const ld = state.levelData;
+        if (!state.fftEnabled || !ld || !ld.spectrum) return;
+        const spec = ld.spectrum;
+        const xMax = Math.min(2 * ld.wMax, Math.floor(ld.wnMax * 1.35));
+        for (let x = ld.wnMin + 1; x <= xMax; x++) {
+          const m = spec[x];
+          if (m > 0 && isCoprimeNum(x, ld.activePrimes)) {
+            recordResult(BigInt(x), m, false);
+          }
+        }
+        renderLists();
+        updateTelemetry();
+        drawFftSpectrum();
+      }
+
+      function resetAll() {
+        state.certifiedMap.clear();
+        state.externalMap.clear();
+        state.certifiedHits = 0;
+        state.externalHits = 0;
+        state.wasteCount = 0;
+        state.orderSeq = 0;
+        state.cycleCount = 0;
+        state.lastAddedKey = null;
+
+        updateModeUI();
+        prepareLevel();
+        buildNextCycle();
+        renderLists();
+        updateTelemetry();
+        resizeCanvases();
+      }
+
+      // =========================================================================
+      // 5. RENDERING CANVAS PRINCIPALE — STILE CIRCUITERIA COMPUTER (PCB & IC)
+      // =========================================================================
+      const ctx = el.canvas.getContext('2d');
+      let canvasW = 600, canvasH = 420;
+      let renderedNodes = [];
+
+      const fftCtx = el.fftCanvas.getContext('2d');
+      let fftW = 500, fftH = 110;
+
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const rect = el.canvasWrapper.getBoundingClientRect();
+        canvasW = Math.max(300, rect.width);
+        canvasH = Math.max(340, rect.height);
+        el.canvas.width = Math.floor(canvasW * dpr);
+        el.canvas.height = Math.floor(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (state.fftEnabled) {
+          const fRect = el.fftWrapper.getBoundingClientRect();
+          fftW = Math.max(280, fRect.width);
+          fftH = Math.max(96, fRect.height);
+          el.fftCanvas.width = Math.floor(fftW * dpr);
+          el.fftCanvas.height = Math.floor(fftH * dpr);
+          fftCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawFftSpectrum();
+        }
+      }
+
+      function computeLayout(tree) {
+        const { depth, levels, leafCount } = tree;
+        const padX = Math.max(28, canvasW * 0.05);
+        const padTop = 52;
+        const padBottom = 68;
+
+        if (state.viewMode === 'tree') {
+          const usableH = canvasH - padTop - padBottom;
+          const stepY = usableH / (depth + 0.55);
+
+          for (let lv = 0; lv <= depth; lv++) {
+            const row = levels[lv];
+            const y = padTop + lv * stepY;
+            const count = row.length;
+            const usableW = canvasW - padX * 2;
+            const slotW = usableW / count;
+            for (let i = 0; i < count; i++) {
+              const node = row[i];
+              node.x = padX + slotW * (i + 0.5);
+              node.y = y;
+              node.slotW = slotW;
+              node.r = lv === 0
+                ? (leafCount >= 16 ? 16 : leafCount >= 8 ? 20 : 24)
+                : (lv === depth ? 27 : Math.max(16, 21 - lv));
+            }
+          }
+          const out = tree.outputNode;
+          tree.exitLeft = { x: Math.max(36, canvasW * 0.09), y: out.y + Math.min(50, padBottom * 0.74) };
+          tree.exitRight = { x: Math.min(canvasW - 36, canvasW * 0.91), y: out.y + Math.min(50, padBottom * 0.74) };
+        } else {
+          // Stella Radiale Polare — Scheda Madre Radiale
+          const cx = canvasW / 2;
+          const cy = canvasH * 0.46;
+          const maxR = Math.min(canvasW * 0.39, canvasH * 0.36);
+
+          for (let lv = 0; lv <= depth; lv++) {
+            const row = levels[lv];
+            const count = row.length;
+            const radius = lv === depth ? 0 : maxR * (1 - lv / depth);
+            for (let i = 0; i < count; i++) {
+              const node = row[i];
+              node.slotW = (2 * Math.PI * Math.max(62, radius)) / Math.max(2, count);
+              if (lv === depth) {
+                node.x = cx; node.y = cy; node.r = 28;
+              } else {
+                const angle = -Math.PI / 2 + (2 * Math.PI * (i + 0.5)) / count;
+                node.x = cx + Math.cos(angle) * radius;
+                node.y = cy + Math.sin(angle) * radius;
+                node.r = lv === 0
+                  ? (leafCount >= 16 ? 16 : leafCount >= 8 ? 20 : 24)
+                  : Math.max(15, 19 - lv);
+              }
+            }
+          }
+          tree.exitLeft = { x: Math.max(36, canvasW * 0.09), y: canvasH - 34 };
+          tree.exitRight = { x: Math.min(canvasW - 36, canvasW * 0.91), y: canvasH - 34 };
+        }
+      }
+
+      // Percorso pista PCB a 45° ortogonali (albero) o bus radiale con gomito a 45° (stella)
+      function getLinearPathPoints(x1, y1, x2, y2) {
+        if (state.viewMode === 'star') {
+          return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+        }
+        const midY = y1 + (y2 - y1) * 0.54;
+        const dx = x2 - x1;
+        const chamfer = Math.min(14, Math.abs(dx) * 0.28, Math.abs(y2 - y1) * 0.22);
+        const dirX = dx >= 0 ? 1 : -1;
+        if (Math.abs(dx) < 4) {
+          return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+        }
+        return [
+          { x: x1, y: y1 },
+          { x: x1, y: midY - chamfer },
+          { x: x1 + dirX * chamfer, y: midY },
+          { x: x2 - dirX * chamfer, y: midY },
+          { x: x2, y: midY + chamfer },
+          { x: x2, y: y2 }
+        ];
+      }
+
+      function samplePolyline(pts, t) {
+        let totalLen = 0;
+        const segLens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          segLens.push(len);
+          totalLen += len;
+        }
+        if (totalLen === 0) return pts[0];
+        let target = Math.max(0, Math.min(1, t)) * totalLen;
+        for (let i = 0; i < segLens.length; i++) {
+          if (target <= segLens[i] || i === segLens.length - 1) {
+            const frac = segLens[i] > 0 ? target / segLens[i] : 0;
+            return {
+              x: pts[i].x + (pts[i + 1].x - pts[i].x) * frac,
+              y: pts[i].y + (pts[i + 1].y - pts[i].y) * frac
+            };
+          }
+          target -= segLens[i];
+        }
+        return pts[pts.length - 1];
+      }
+
+      // Disegna una piazzola di saldatura (Solder Via) in rame/oro
+      function drawSolderVia(x, y, outerR, color) {
         ctx.save();
-        ctx.setLineDash([4, 6]);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-        ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(W - padX, y); ctx.stroke();
-        ctx.restore();
-
-        arr.forEach((node, idx) => {
-          if (h === 0) {
-            node.x = padX + ((idx + 0.5) / arr.length) * (W - 2 * padX);
-          } else {
-            node.x = (node.left.x + node.right.x) / 2;
-          }
-          node.y = y;
-        });
-      }
-
-      // Archi curvi Bézier + particelle di flusso
-      for (let h = 1; h <= depth; h++) {
-        for (const node of cachedLevels[h]) {
-          for (const child of [node.left, node.right]) {
-            const x1 = child.x, y1 = child.y + (h === 1 ? 16 : 20);
-            const x2 = node.x, y2 = node.y - (h === depth ? 24 : 20);
-            const midY = (y1 + y2) / 2;
-
-            ctx.strokeStyle = "rgba(139, 92, 246, 0.72)";
-            ctx.lineWidth = branches >= 16 ? 1.5 : 2.1;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.bezierCurveTo(x1, midY, x2, midY, x2, y2);
-            ctx.stroke();
-
-            // Particella animata lungo la curva Bézier
-            const t = (animPhase + h * 0.27) % 1;
-            const omt = 1 - t;
-            const px = omt*omt*omt*x1 + 3*omt*omt*t*x1 + 3*omt*t*t*x2 + t*t*t*x2;
-            const py = omt*omt*omt*y1 + 3*omt*omt*t*midY + 3*omt*t*t*midY + t*t*t*y2;
-            ctx.fillStyle = "#38bdf8";
-            ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-      }
-
-      // Disegno Foglie (h = 0)
-      const leafW = Math.min(88, Math.max(36, (W - 2 * padX) / branches - 8));
-      const leafH = 30;
-      cachedLevels[0].forEach((node, idx) => {
-        const rx = node.x - leafW / 2, ry = node.y - leafH / 2;
-        ctx.fillStyle = "#162a45";
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.6;
-        roundRect(ctx, rx, ry, leafW, leafH, 8);
-        ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = "#e0f2fe";
-        ctx.font = `600 ${branches >= 16 ? 9.5 : 11.5}px ui-monospace, monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(node.label, node.x, node.y);
-
-        hitTargets.push({
-          type: "leaf", idx, x: node.x, y: node.y, r: Math.max(leafW / 2, 18),
-          html: `<b>Foglia S_${idx + 1}</b><br>Produttoria: ${node.label} = ${formatBig(node.val, 14)}<br>Modulo base: ${formatBig(node.mod, 12)}<br><i>Clicca per ciclare esponenti q_p ∈ {1,2,3}</i>`
-        });
-      });
-
-      // Disegno Nodi Intermedi (1 <= h < depth)
-      for (let h = 1; h < depth; h++) {
-        const nr = branches >= 16 ? 15 : 21;
-        for (const node of cachedLevels[h]) {
-          ctx.fillStyle = "#1f1938";
-          ctx.strokeStyle = "#8b5cf6";
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(node.x, node.y, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-          // Indicatore zero scarti
-          ctx.fillStyle = "#22c55e";
-          ctx.beginPath(); ctx.arc(node.x + nr * 0.72, node.y - nr * 0.72, 3.6, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = "#ede9fe";
-          ctx.font = `700 ${branches >= 16 ? 9.5 : 11}px ui-monospace, monospace`;
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(formatBig(node.val, 6), node.x, node.y - 3);
-          ctx.fillStyle = "#a78bfa";
-          ctx.font = "700 10px ui-monospace, monospace";
-          ctx.fillText(node.sign > 0 ? "+" : "−", node.x, node.y + 9);
-
-          hitTargets.push({
-            type: "op", key: node.key, x: node.x, y: node.y, r: nr + 4,
-            html: `<b>Nodo Livello ${h} (${node.sign > 0 ? "Somma +" : "Differenza −"})</b><br>Formula: ${node.formula}<br>Valore: ${formatBig(node.val, 16)}<br>Modulo coperto: ${formatBig(node.mod, 12)}<br><i>Clicca per invertire + ↔ −</i>`
-          });
-        }
-      }
-
-      // Disegno Radice di Sintesi (h = depth)
-      const rw = Math.min(250, Math.max(150, W * 0.28));
-      const rh = 48;
-      ctx.save();
-      ctx.setLineDash([5, 5]);
-      ctx.fillStyle = rootInWn ? "rgba(34, 197, 94, 0.10)" : "rgba(249, 115, 22, 0.10)";
-      ctx.strokeStyle = rootInWn ? "rgba(34, 197, 94, 0.45)" : "rgba(249, 115, 22, 0.45)";
-      roundRect(ctx, root.x - rw / 2 - 22, root.y - rh / 2 - 12, rw + 44, rh + 24, 14);
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = rootInWn ? "#102a1d" : "#2b170e";
-      ctx.strokeStyle = rootInWn ? "#22c55e" : "#f97316";
-      ctx.lineWidth = 2.2;
-      roundRect(ctx, root.x - rw / 2, root.y - rh / 2, rw, rh, 10);
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 14px ui-monospace, monospace";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(formatBig(root.val, 16), root.x, root.y - 7);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "10.5px ui-monospace, monospace";
-      ctx.fillText(`Operatore ${root.sign > 0 ? "|U + V|" : "|U − V|"}  (clicca per invertire)`, root.x, root.y + 11);
-
-      hitTargets.push({
-        type: "op", key: root.key, x: root.x, y: root.y, r: rw / 2,
-        html: `<b>Radice di Sintesi [KR]</b><br>Formula: ${root.formula}<br>X = ${formatBig(root.val, 22)}<br>Ripiegamento Π(X) = ${formatBig(foldCanon(root.val, P), 18)}<br>gcd(X, P_n) = 1 garantito (0% scarti)<br><i>Clicca per invertire + ↔ −</i>`
-      });
-    } else {
-      // VISTA STELLA RADIALE POLARE (Isomorfismo 100%, Vol. 2 Sez. 2.2)
-      const cx = W / 2, cy = H / 2 + 6;
-      const maxR = Math.min(W, H) * 0.40;
-      const ringStep = maxR / Math.max(1, depth);
-
-      // Cerchi concentrici dei livelli
-      for (let h = 0; h < depth; h++) {
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
-        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(cx, cy, maxR - h * ringStep, 0, Math.PI * 2);
+        ctx.arc(x, y, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, outerR * 0.48, 0, Math.PI * 2);
+        ctx.fillStyle = '#050c0a';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Disegna un pacchetto di segnale digitale in transito lungo il bus
+      function drawLinearTag(x, y, text, borderColor, textColor = '#F8FAFC', fontSize = 11.5) {
+        ctx.save();
+        ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
+        const padX = 7;
+        const tw = ctx.measureText(text).width + padX * 2;
+        const th = fontSize + 7;
+        ctx.fillStyle = '#050e0c';
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.5;
+        ctx.shadowColor = borderColor;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.roundRect(x - tw / 2, y - th / 2, tw, th, 2);
+        ctx.fill();
         ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Pin laterali del pacchetto dati
+        ctx.fillStyle = borderColor;
+        ctx.fillRect(x - tw / 2 - 2.5, y - 2, 2.5, 4);
+        ctx.fillRect(x + tw / 2, y - 2, 2.5, 4);
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
       }
 
-      for (let h = 0; h <= depth; h++) {
-        const arr = cachedLevels[h];
-        const rad = h === depth ? 0 : maxR - h * ringStep;
-        arr.forEach((node, idx) => {
-          if (h === depth) {
-            node.x = cx; node.y = cy;
-          } else {
-            const ang = -Math.PI / 2 + ((idx + 0.5) / arr.length) * Math.PI * 2;
-            node.x = cx + rad * Math.cos(ang);
-            node.y = cy + rad * Math.sin(ang);
+      // Disegna una pista PCB in rame con solder-via e impulso elettrico animato
+      function drawEdge(x1, y1, x2, y2, active, progress, color, particleLabel = null) {
+        const pts = getLinearPathPoints(x1, y1, x2, y2);
+
+        ctx.save();
+        // 1. Pista di rame incisa sotto il solder-mask (spessa e scura)
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.strokeStyle = active ? 'rgba(20, 74, 58, 0.85)' : 'rgba(18, 52, 42, 0.65)';
+        ctx.lineWidth = 4.2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // 2. Conduttore interno metallico
+        ctx.strokeStyle = active ? 'rgba(56, 189, 248, 0.28)' : 'rgba(30, 82, 66, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Piccole solder-via sui gomiti intermedi
+        if (pts.length >= 6) {
+          drawSolderVia(pts[2].x, pts[2].y, 2.3, active ? 'rgba(148, 163, 184, 0.55)' : 'rgba(38, 92, 74, 0.7)');
+          drawSolderVia(pts[3].x, pts[3].y, 2.3, active ? 'rgba(148, 163, 184, 0.55)' : 'rgba(38, 92, 74, 0.7)');
+        }
+
+        // 3. Impulso elettrico attivo lungo la pista
+        if (active && progress > 0.01) {
+          const head = samplePolyline(pts, progress);
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          let totalLen = 0;
+          const segLens = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+            segLens.push(len);
+            totalLen += len;
           }
-        });
+          let rem = Math.min(1, progress) * totalLen;
+          for (let i = 0; i < segLens.length; i++) {
+            if (rem >= segLens[i]) {
+              ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+              rem -= segLens[i];
+            } else {
+              const f = segLens[i] > 0 ? rem / segLens[i] : 0;
+              ctx.lineTo(
+                pts[i].x + (pts[i + 1].x - pts[i].x) * f,
+                pts[i].y + (pts[i + 1].y - pts[i].y) * f
+              );
+              break;
+            }
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 9;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          if (progress > 0.06 && progress < 0.94) {
+            if (particleLabel) {
+              drawLinearTag(head.x, head.y, particleLabel, color, '#FFFFFF', 11);
+            } else {
+              ctx.beginPath();
+              ctx.arc(head.x, head.y, 4, 0, Math.PI * 2);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.shadowColor = color;
+              ctx.shadowBlur = 10;
+              ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
       }
 
-      // Raggi radiali e particelle
-      for (let h = 1; h <= depth; h++) {
-        for (const node of cachedLevels[h]) {
-          for (const child of [node.left, node.right]) {
-            ctx.strokeStyle = "rgba(139, 92, 246, 0.65)";
-            ctx.lineWidth = 1.7;
-            ctx.beginPath(); ctx.moveTo(child.x, child.y); ctx.lineTo(node.x, node.y); ctx.stroke();
+      // Disegna sfondo piastra PCB con fori di montaggio in rame, serigrafia e bus di fondo
+      function drawPCBBackground() {
+        ctx.save();
+        // Solder mask scuro
+        ctx.fillStyle = '#06110e';
+        ctx.fillRect(0, 0, canvasW, canvasH);
 
-            const t = (animPhase + h * 0.31) % 1;
-            const px = child.x + (node.x - child.x) * t;
-            const py = child.y + (node.y - child.y) * t;
-            ctx.fillStyle = "#38bdf8";
-            ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+        // Matrice di micro-via (griglia punti PCB)
+        ctx.fillStyle = 'rgba(26, 94, 72, 0.28)';
+        const step = 24;
+        for (let x = 16; x < canvasW; x += step) {
+          for (let y = 16; y < canvasH; y += step) {
+            ctx.fillRect(x, y, 1.5, 1.5);
           }
+        }
+
+        // Cornice serigrafica perimetrale (Silkscreen)
+        ctx.strokeStyle = 'rgba(45, 145, 112, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, 10, canvasW - 20, canvasH - 20);
+
+        // 4 Fori di montaggio PCB (Mounting Holes in rame/oro agli angoli)
+        const corners = [
+          [20, 20], [canvasW - 20, 20],
+          [20, canvasH - 20], [canvasW - 20, canvasH - 20]
+        ];
+        for (const [cx, cy] of corners) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#b08938';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3.1, 0, Math.PI * 2);
+          ctx.fillStyle = '#040a08';
+          ctx.fill();
+        }
+
+        // Serigrafia tecnica in alto a sinistra e destra
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(94, 234, 212, 0.35)';
+        ctx.textAlign = 'left';
+        ctx.fillText('PCB-RA-v9.5 // ZERO-WASTE ARITHMETIC BUS', 32, 22);
+        ctx.textAlign = 'right';
+        ctx.fillText(state.fftEnabled ? 'ALU: FFT-ADD [KR]' : 'ALU: BILATERAL |U±V|', canvasW - 32, 22);
+
+        if (state.viewMode === 'star') {
+          const cx = canvasW / 2, cy = canvasH * 0.46;
+          const maxR = Math.min(canvasW * 0.39, canvasH * 0.36);
+          ctx.strokeStyle = 'rgba(34, 197, 94, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          for (let k = 1; k <= 4; k++) {
+            ctx.beginPath(); ctx.arc(cx, cy, (maxR * k) / 4, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      }
+
+      // Disegna un Microchip IC (con piedini metallici) per giunzioni e processore centrale
+      function drawICChip(x, y, halfW, halfH, isCPU, borderColor, bgColor, pinColor, isHovered, isCurrent) {
+        ctx.save();
+        const pinLen = isCPU ? 6 : 4.5;
+        const pinThick = 2.2;
+        const pinsPerSide = isCPU ? 5 : 3;
+
+        // Piedini metallici (Top & Bottom)
+        ctx.fillStyle = pinColor;
+        for (let i = 0; i < pinsPerSide; i++) {
+          const frac = pinsPerSide === 1 ? 0.5 : i / (pinsPerSide - 1);
+          const px = (x - halfW + 6) + frac * (halfW * 2 - 12);
+          ctx.fillRect(px - pinThick / 2, y - halfH - pinLen, pinThick, pinLen);
+          ctx.fillRect(px - pinThick / 2, y + halfH, pinThick, pinLen);
+        }
+        // Piedini laterali (Left & Right)
+        const sidePins = isCPU ? 5 : 2;
+        for (let i = 0; i < sidePins; i++) {
+          const frac = sidePins === 1 ? 0.5 : i / (sidePins - 1);
+          const py = (y - halfH + 6) + frac * (halfH * 2 - 12);
+          ctx.fillRect(x - halfW - pinLen, py - pinThick / 2, pinLen, pinThick);
+          ctx.fillRect(x + halfW, py - pinThick / 2, pinLen, pinThick);
+        }
+
+        // Corpo del chip in silicio nero-grafite
+        if (isCurrent || isHovered) {
+          ctx.shadowColor = borderColor;
+          ctx.shadowBlur = isCPU ? 16 : 10;
+        }
+        ctx.fillStyle = bgColor;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = isHovered ? 2.2 : (isCurrent ? 1.8 : 1.3);
+        ctx.beginPath();
+        ctx.roundRect(x - halfW, y - halfH, halfW * 2, halfH * 2, isCPU ? 4 : 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Cornice interna die-package per CPU centrale
+        if (isCPU) {
+          ctx.strokeStyle = 'rgba(199, 210, 254, 0.32)';
+          ctx.lineWidth = 0.9;
+          ctx.strokeRect(x - halfW + 4.5, y - halfH + 4.5, halfW * 2 - 9, halfH * 2 - 9);
+        }
+
+        // Tacca Pin-1 in alto a sinistra (marcatura reale IC)
+        ctx.beginPath();
+        ctx.arc(x - halfW + 4.5, y - halfH + 4.5, 1.7, 0, Math.PI * 2);
+        ctx.fillStyle = borderColor;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Disegna un connettore Gold-Finger di uscita sul bordo della PCB
+      function drawEdgeConnector(x, y, align, label, color, active) {
+        ctx.save();
+        const w = 136, h = 24;
+        const rx = align === 'left' ? x - 12 : x - w + 12;
+        const ry = y + 8;
+
+        ctx.fillStyle = active ? 'rgba(10, 28, 22, 0.95)' : 'rgba(7, 18, 15, 0.85)';
+        ctx.strokeStyle = active ? color : 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = active ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, w, h, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Piccoli contatti metallici gold-finger
+        ctx.fillStyle = active ? color : 'rgba(148, 163, 184, 0.35)';
+        for (let i = 0; i < 4; i++) {
+          const fx = align === 'left' ? rx + 5 + i * 5 : rx + w - 8 - i * 5;
+          ctx.fillRect(fx, ry + 3, 2.5, 4);
+        }
+
+        // LED di stato
+        ctx.beginPath();
+        ctx.arc(align === 'left' ? rx + w - 9 : rx + 9, ry + h / 2, 3, 0, Math.PI * 2);
+        ctx.fillStyle = active ? color : 'rgba(100, 116, 139, 0.35)';
+        if (active) { ctx.shadowColor = color; ctx.shadowBlur = 8; }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.font = '700 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = active ? color : 'rgba(203, 213, 225, 0.65)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, rx + w / 2, ry + h / 2 + 1);
+        ctx.restore();
+      }
+
+      function renderGraph(nowMs) {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        const tree = state.tree;
+        if (!tree) return;
+
+        drawPCBBackground();
+        computeLayout(tree);
+
+        // Piste PCB tra i livelli
+        for (let lv = 1; lv <= tree.depth; lv++) {
+          const active = state.phase >= lv;
+          const prog = state.phase === lv ? state.phaseProgress : (state.phase > lv ? 1 : 0);
+          for (const node of tree.levels[lv]) {
+            const color = lv === tree.depth
+              ? (state.fftEnabled ? '#38bdf8' : '#a78bfa')
+              : (node.branch === 'S_A' ? '#22d3ee' : '#c084fc');
+            const showLabels = state.phase === lv && (tree.leafCount <= 8 || lv >= tree.depth - 1);
+            const labelL = showLabels ? formatBigIntShort(node.left.val) : null;
+            const labelR = showLabels ? formatBigIntShort(node.right.val) : null;
+            drawEdge(node.left.x, node.left.y, node.x, node.y, active, prog, color, labelL);
+            drawEdge(node.right.x, node.right.y, node.x, node.y, active, prog, color, labelR);
+          }
+        }
+
+        // Bus di uscita verso i connettori laterali (Sinistra [KR], Destra [EST])
+        const out = tree.outputNode;
+        const isExit = state.phase === tree.depth + 1;
+        const t = isExit ? Math.min(1, state.phaseProgress) : 0;
+        const leftActive = isExit && tree.resultType === 'certified';
+        const rightActive = isExit && tree.resultType === 'external';
+
+        drawEdge(out.x, out.y, tree.exitLeft.x, tree.exitLeft.y, leftActive, t, '#10b981', null);
+        drawEdge(out.x, out.y, tree.exitRight.x, tree.exitRight.y, rightActive, t, '#D4A017', null);
+
+        drawSolderVia(tree.exitLeft.x, tree.exitLeft.y, 4.2, leftActive ? '#10b981' : '#2d6a54');
+        drawSolderVia(tree.exitRight.x, tree.exitRight.y, 4.2, rightActive ? '#F0C445' : '#6b5720');
+
+        drawEdgeConnector(tree.exitLeft.x, tree.exitLeft.y, 'left', 'BUS_KR [OUT_L]', '#34d399', leftActive);
+        drawEdgeConnector(tree.exitRight.x, tree.exitRight.y, 'right', 'BUS_EST [OUT_R]', '#F0C445', rightActive);
+
+        // Pacchetto dati in uscita lungo il bus PCB
+        if ((leftActive || rightActive) && t > 0) {
+          const target = leftActive ? tree.exitLeft : tree.exitRight;
+          const exitPts = getLinearPathPoints(out.x, out.y, target.x, target.y);
+          const pos = samplePolyline(exitPts, t);
+          const color = leftActive ? '#10b981' : '#D4A017';
+          const textColor = leftActive ? '#FFFFFF' : '#F0C445';
+          drawLinearTag(pos.x, pos.y, formatBigIntShort(tree.X), color, textColor, 13.5);
+        }
+
+        // Nodi IC (Foglie SMD + Giunzioni Gate IC + Processore Centrale QFP)
+        renderedNodes = [];
+
+        for (let lv = 0; lv <= tree.depth; lv++) {
+          const isReached = state.phase >= lv;
+          const isCurrent = state.phase === lv;
+
+          for (const node of tree.levels[lv]) {
+            renderedNodes.push(node);
+            const isHovered = state.hoveredNode && state.hoveredNode.id === node.id;
+
+            ctx.save();
+            if (lv === 0) {
+              // FOGLIE: Chip SMD di ingresso con piedini inferiori e serigrafia U1, U2...
+              const isActiveLeaf = node.val > 1n;
+              const branchColor = node.branch === 'S_A' ? '#22d3ee' : '#c084fc';
+              const borderColor = isCurrent && isActiveLeaf
+                ? '#34d399'
+                : (isActiveLeaf ? branchColor : 'rgba(100, 116, 139, 0.45)');
+              const bgColor = isCurrent && isActiveLeaf ? '#0a1f1a' : '#081310';
+
+              const primesLabel = node.braceText || `{${node.primes.join(', ')}}`;
+
+              // Dimensione carattere adattiva anti-sovrapposizione
+              const maxBoxW = Math.max(42, (node.slotW || 92) - 8);
+              let braceFontSize = tree.leafCount >= 16 ? 11.5 : (tree.leafCount >= 8 ? 13 : (tree.leafCount >= 4 ? 14.5 : 16));
+              ctx.font = `700 ${braceFontSize}px "JetBrains Mono", monospace`;
+              let textW = ctx.measureText(primesLabel).width;
+              while (textW + 14 > maxBoxW && braceFontSize > 9.5) {
+                braceFontSize -= 0.5;
+                ctx.font = `700 ${braceFontSize}px "JetBrains Mono", monospace`;
+                textW = ctx.measureText(primesLabel).width;
+              }
+
+              const boxW = Math.min(maxBoxW, Math.max(44, textW + 16));
+              const boxH = braceFontSize + 16;
+
+              // Piedini metallici SMD (sotto e sopra il chip foglia)
+              const pinCount = Math.max(2, Math.min(5, Math.floor(boxW / 14)));
+              ctx.fillStyle = isActiveLeaf ? '#cbd5e1' : '#475569';
+              for (let p = 0; p < pinCount; p++) {
+                const frac = pinCount === 1 ? 0.5 : p / (pinCount - 1);
+                const px = (node.x - boxW / 2 + 7) + frac * (boxW - 14);
+                ctx.fillRect(px - 1, node.y + boxH / 2, 2, 4);
+                ctx.fillRect(px - 1, node.y - boxH / 2 - 3, 2, 3);
+              }
+
+              if (isCurrent && isActiveLeaf) {
+                ctx.shadowColor = borderColor;
+                ctx.shadowBlur = 10;
+              }
+              ctx.beginPath();
+              ctx.roundRect(node.x - boxW / 2, node.y - boxH / 2, boxW, boxH, 3);
+              ctx.fillStyle = bgColor;
+              ctx.fill();
+              ctx.lineWidth = isHovered ? 2.2 : (isCurrent && isActiveLeaf ? 1.8 : 1.25);
+              ctx.strokeStyle = borderColor;
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+
+              // Serigrafia U1, U2... sopra il chip
+              if (tree.leafCount <= 8) {
+                ctx.font = '600 8.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+                ctx.textAlign = 'center';
+                ctx.fillText(`IC${node.index + 1}`, node.x, node.y - boxH / 2 - 6);
+              }
+
+              // Tacca Pin-1
+              ctx.beginPath();
+              ctx.arc(node.x - boxW / 2 + 4.5, node.y - boxH / 2 + 4.5, 1.5, 0, Math.PI * 2);
+              ctx.fillStyle = borderColor;
+              ctx.fill();
+
+              // Testo {p1, p2...} nitido dentro il chip
+              ctx.font = `700 ${braceFontSize}px "JetBrains Mono", monospace`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = isActiveLeaf
+                ? (node.branch === 'S_A' ? '#cffafe' : '#f3e8ff')
+                : '#64748b';
+              ctx.fillText(primesLabel, node.x, node.y + 1);
+
+              // Sonda logica valore sotto il chip
+              const valFontSize = tree.leafCount >= 16 ? 9.5 : 10.5;
+              ctx.font = `700 ${valFontSize}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = isActiveLeaf ? '#e2e8f0' : '#475569';
+              ctx.fillText(formatBigIntShort(node.val), node.x, node.y + boxH / 2 + 13);
+            } else {
+              // NODI DI GIUNZIONE (IC MUL) E PROCESSORE CENTRALE (CPU ALU)
+              const isFinal = lv === tree.depth;
+              const borderColor = isFinal
+                ? (state.fftEnabled ? '#38bdf8' : '#a78bfa')
+                : (isReached ? (node.branch === 'S_A' ? '#22d3ee' : '#c084fc') : 'rgba(100, 116, 139, 0.4)');
+              const bgColor = isFinal
+                ? (isReached ? '#0c1b29' : '#081217')
+                : (isReached ? '#091916' : '#07110e');
+              const pinColor = isReached ? '#cbd5e1' : '#334155';
+
+              const halfW = isFinal ? 27 : Math.max(15, node.r - 1);
+              const halfH = isFinal ? 25 : Math.max(14, node.r - 2);
+
+              drawICChip(node.x, node.y, halfW, halfH, isFinal, borderColor, bgColor, pinColor, isHovered, isCurrent);
+
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.font = `800 ${isFinal ? 16 : 13.5}px "JetBrains Mono", monospace`;
+              ctx.fillStyle = isFinal ? '#e0f2fe' : (node.branch === 'S_A' ? '#22d3ee' : '#d8b4fe');
+              ctx.fillText(node.op, node.x, node.y - (isFinal ? 5 : 0));
+
+              if (isFinal) {
+                ctx.font = '700 7.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText(state.fftEnabled ? 'FFT ALU' : 'RA ALU', node.x, node.y + 10);
+              }
+
+              if (isReached && (tree.leafCount <= 8 || lv >= tree.depth - 1 || isHovered)) {
+                ctx.font = '700 10.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = isFinal ? '#FFFFFF' : '#cbd5e1';
+                ctx.fillText(formatBigIntShort(node.val), node.x, node.y + halfH + 15);
+              }
+            }
+            ctx.restore();
+          }
+        }
+
+        // Aggiorna testo stato fase
+        if (state.phase === 0) {
+          el.phaseStatus.textContent = `CLK 0: Caricamento fattori nei chip IC (A=${formatBigIntShort(tree.A)}, B=${formatBigIntShort(tree.B)})`;
+        } else if (state.phase < tree.depth) {
+          el.phaseStatus.textContent = `CLK ${state.phase}/${tree.depth}: Moltiplicatori rami (×) verso bus A/B`;
+        } else if (state.phase === tree.depth) {
+          el.phaseStatus.textContent = state.fftEnabled
+            ? `ALU FFT (+): ${formatBigIntShort(tree.A)} + ${formatBigIntShort(tree.B)} = ${formatBigIntShort(tree.X)}`
+            : `ALU Bilaterale (${tree.finalOp}): ${formatBigIntShort(tree.X)}`;
+        } else {
+          const dest = tree.resultType === 'certified'
+            ? 'BUS_KR [OUT_L] — Primo Certificato [KR]'
+            : (tree.isPrime
+                ? 'BUS_EST [OUT_R] — Non Certificato (Primo · verifica esterna)'
+                : 'BUS_EST [OUT_R] — Non Certificato (Coprimo)');
+          el.phaseStatus.textContent = `OUT → ${dest}`;
         }
       }
 
-      // Punte esterne (Foglie)
-      cachedLevels[0].forEach((node, idx) => {
-        ctx.fillStyle = "#162a45";
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(node.x, node.y, branches >= 16 ? 15 : 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#e0f2fe";
-        ctx.font = `600 ${branches >= 16 ? 9 : 11}px ui-monospace, monospace`;
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(node.label, node.x, node.y);
-        hitTargets.push({
-          type: "leaf", idx, x: node.x, y: node.y, r: 22,
-          html: `<b>Punta Polare S_${idx + 1}</b><br>Produttoria: ${node.label} = ${formatBig(node.val, 14)}<br><i>Clicca per ciclare esponenti q_p</i>`
-        });
+      // =========================================================================
+      // 6. MINI-GRAFICO SPETTRO ADDITIVO FFT (STILE OSCILLOSCOPIO / LOGIC ANALYZER)
+      // =========================================================================
+      function drawFftSpectrum(highlightX = null) {
+        if (!state.fftEnabled) return;
+        const ld = state.levelData;
+        if (!ld || !ld.spectrum) return;
+        fftCtx.clearRect(0, 0, fftW, fftH);
+
+        // Sfondo oscilloscopio PCB
+        fftCtx.fillStyle = '#050e0b';
+        fftCtx.fillRect(0, 0, fftW, fftH);
+
+        const spec = ld.spectrum;
+        const xMin = ld.wnMin;
+        const xMax = Math.min(2 * ld.wMax, Math.floor(ld.wnMax * 1.45));
+        const span = Math.max(1, xMax - xMin);
+
+        let maxM = 1;
+        for (let x = xMin + 1; x <= xMax; x++) {
+          if (spec[x] > maxM && isCoprimeNum(x, ld.activePrimes)) maxM = spec[x];
+        }
+
+        const padL = 8, padR = 8, padT = 10, padB = 18;
+        const plotW = fftW - padL - padR;
+        const plotH = fftH - padT - padB;
+
+        // Reticolo oscilloscopio
+        fftCtx.strokeStyle = 'rgba(34, 197, 94, 0.12)';
+        fftCtx.lineWidth = 1;
+        for (let g = 1; g <= 3; g++) {
+          const gy = padT + (plotH * g) / 4;
+          fftCtx.beginPath(); fftCtx.moveTo(padL, gy); fftCtx.lineTo(fftW - padR, gy); fftCtx.stroke();
+        }
+
+        const wnX = padL + ((ld.wnMax - xMin) / span) * plotW;
+        fftCtx.fillStyle = 'rgba(16, 185, 129, 0.09)';
+        fftCtx.fillRect(padL, padT, Math.max(0, wnX - padL), plotH);
+
+        const bins = Math.min(span, Math.floor(plotW));
+        const binSize = span / bins;
+        for (let b = 0; b < bins; b++) {
+          const xStart = Math.floor(xMin + b * binSize) + 1;
+          const xEnd = Math.min(xMax, Math.floor(xMin + (b + 1) * binSize));
+          let localMax = 0;
+          for (let x = xStart; x <= xEnd; x++) {
+            if (spec[x] > localMax && isCoprimeNum(x, ld.activePrimes)) localMax = spec[x];
+          }
+          if (localMax > 0) {
+            const h = (localMax / maxM) * plotH;
+            const bx = padL + (b / bins) * plotW;
+            const inWn = xStart < ld.wnMax;
+            fftCtx.fillStyle = inWn ? 'rgba(16, 185, 129, 0.92)' : 'rgba(212, 160, 23, 0.88)';
+            fftCtx.fillRect(bx, padT + plotH - h, Math.max(1.5, plotW / bins - 0.5), h);
+          }
+        }
+
+        fftCtx.save();
+        fftCtx.setLineDash([4, 3]);
+        fftCtx.strokeStyle = '#34d399';
+        fftCtx.lineWidth = 1.5;
+        fftCtx.beginPath();
+        fftCtx.moveTo(wnX, padT);
+        fftCtx.lineTo(wnX, padT + plotH);
+        fftCtx.stroke();
+        fftCtx.restore();
+
+        fftCtx.fillStyle = '#94a3b8';
+        fftCtx.font = '600 9px "JetBrains Mono", monospace';
+        fftCtx.textAlign = 'left';
+        fftCtx.fillText(`pₙ=${ld.wnMin}`, padL, fftH - 4);
+        fftCtx.textAlign = 'center';
+        fftCtx.fillStyle = '#34d399';
+        fftCtx.fillText(`pₙ₊₁²=${ld.wnMax}`, Math.min(fftW - 36, Math.max(42, wnX)), fftH - 4);
+        fftCtx.textAlign = 'right';
+        fftCtx.fillStyle = '#94a3b8';
+        fftCtx.fillText(`${xMax}`, fftW - padR, fftH - 4);
+
+        if (highlightX !== null && highlightX >= xMin && highlightX <= xMax) {
+          const hx = padL + ((highlightX - xMin) / span) * plotW;
+          fftCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          fftCtx.lineWidth = 1;
+          fftCtx.beginPath();
+          fftCtx.moveTo(hx, padT);
+          fftCtx.lineTo(hx, padT + plotH);
+          fftCtx.stroke();
+        }
+      }
+
+      // =========================================================================
+      // 7. LOOP ANIMAZIONE & EVENTI
+      // =========================================================================
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.playing && state.tree) {
+          const phaseDuration = 0.78 / state.speed;
+          state.phaseProgress += dt / phaseDuration;
+          if (state.phaseProgress >= 1) {
+            state.phaseProgress = 0;
+            state.phase++;
+            if (state.phase > state.tree.depth + 1) {
+              if (!state.dispatched) {
+                state.dispatched = true;
+                recordResult(state.tree.X, 1, true);
+                updateTelemetry();
+              }
+              buildNextCycle();
+            }
+          } else if (state.phase === state.tree.depth + 1 && state.phaseProgress >= 0.85 && !state.dispatched) {
+            state.dispatched = true;
+            recordResult(state.tree.X, 1, true);
+            updateTelemetry();
+          }
+        }
+
+        renderGraph(now);
+        requestAnimationFrame(animate);
+      }
+
+      // Toggle FFT ON/OFF
+      el.btnToggleFft.addEventListener('click', () => {
+        state.fftEnabled = !state.fftEnabled;
+        resetAll();
       });
 
-      // Nodi intermedi
-      for (let h = 1; h < depth; h++) {
-        for (const node of cachedLevels[h]) {
-          ctx.fillStyle = "#1f1938";
-          ctx.strokeStyle = "#8b5cf6";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(node.x, node.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ede9fe";
-          ctx.font = "700 10px ui-monospace, monospace";
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(node.sign > 0 ? "+" : "−", node.x, node.y);
-          hitTargets.push({
-            type: "op", key: node.key, x: node.x, y: node.y, r: 16,
-            html: `<b>Giunzione Polare Liv. ${h}</b><br>Valore: ${formatBig(node.val, 16)}<br><i>Clicca per invertire + ↔ −</i>`
-          });
-        }
-      }
-
-      // Nucleo centrale T_0
-      ctx.fillStyle = rootInWn ? "#102a1d" : "#2b170e";
-      ctx.strokeStyle = rootInWn ? "#22c55e" : "#f97316";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "700 11.5px ui-monospace, monospace";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(formatBig(root.val, 8), cx, cy - 5);
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10px ui-monospace, monospace";
-      ctx.fillText("T_0", cx, cy + 12);
-      hitTargets.push({
-        type: "op", key: root.key, x: cx, y: cy, r: 36,
-        html: `<b>Nucleo Polare T_0 = {-1, 0, +1}</b><br>X = ${formatBig(root.val, 22)}<br><i>Clicca per invertire + ↔ −</i>`
+      el.primorialSlider.addEventListener('input', (e) => {
+        state.primorialIdx = parseInt(e.target.value, 10);
+        updateNodeDropdownOptions();
+        resetAll();
       });
-    }
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-  }
 
-  function roundRect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.lineTo(x + w - r, y);
-    c.quadraticCurveTo(x + w, y, x + w, y + r);
-    c.lineTo(x + w, y + h - r);
-    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    c.lineTo(x + r, y + h);
-    c.quadraticCurveTo(x, y + h, x, y + h - r);
-    c.lineTo(x, y + r);
-    c.quadraticCurveTo(x, y, x + r, y);
-    c.closePath();
-  }
+      el.nodeCountSelect.addEventListener('change', (e) => {
+        state.nodeMode = e.target.value;
+        resetAll();
+      });
 
-  canvas.addEventListener("mousemove", e => {
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    let found = null;
-    for (const t of hitTargets) {
-      if (Math.hypot(mx - t.x, my - t.y) <= t.r) { found = t; break; }
-    }
-    if (found) {
-      tooltip.style.display = "block";
-      tooltip.innerHTML = found.html;
-      tooltip.style.left = Math.min(rect.width - 260, mx + 14) + "px";
-      tooltip.style.top = Math.max(10, my - 12) + "px";
-    } else {
-      tooltip.style.display = "none";
-    }
-  });
-  canvas.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
-
-  canvas.addEventListener("click", e => {
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    for (const t of hitTargets) {
-      if (Math.hypot(mx - t.x, my - t.y) <= t.r) {
-        if (t.type === "leaf") {
-          const leaf = leaves[t.idx];
-          leaf.factors[0].q = (leaf.factors[0].q % 3) + 1;
-          recomputeAndDraw();
-        } else if (t.type === "op") {
-          ops.set(t.key, -(ops.get(t.key) ?? -1));
-          recomputeAndDraw();
-        }
-        break;
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        const activeCls = 'bg-indigo-500/25 text-indigo-200 border-indigo-400/50 shadow-sm';
+        const idleCls = 'text-slate-400 hover:text-slate-200 border-transparent';
+        el.btnViewTree.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border ${mode === 'tree' ? activeCls : idleCls}`;
+        el.btnViewStar.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border ${mode === 'star' ? activeCls : idleCls}`;
       }
-    }
-  });
+      el.btnViewTree.addEventListener('click', () => setViewMode('tree'));
+      el.btnViewStar.addEventListener('click', () => setViewMode('star'));
 
-  document.querySelectorAll("#branchGrid button").forEach(btn => {
-    btn.onclick = () => {
-      branches = Number(btn.dataset.b);
-      if (levelN < branches) levelN = branches;
-      buildBalancedPartition(false);
-    };
-  });
-  selLevel.onchange = () => {
-    levelN = Number(selLevel.value);
-    buildBalancedPartition(false);
-  };
-  document.getElementById("btnCanonical").onclick = setCanonical11;
-  document.getElementById("btnShuffle").onclick = () => buildBalancedPartition(true);
+      el.btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        el.playIcon.textContent = state.playing ? '⏸' : '▶';
+        el.playText.textContent = state.playing ? 'Pausa' : 'Avvia';
+      });
 
-  document.getElementById("btnView").onclick = function() {
-    viewMode = viewMode === "tree" ? "star" : "tree";
-    this.textContent = viewMode === "tree" ? "Vista: Albero Binario (2^k)" : "Vista: Stella Radiale Polare";
-    draw();
-  };
-  document.getElementById("btnAnim").onclick = function() {
-    animActive = !animActive;
-    this.textContent = animActive ? "⏸ Flusso Attivo" : "▶ Riprendi Flusso";
-    this.classList.toggle("active", animActive);
-  };
+      el.btnStep.addEventListener('click', () => {
+        state.playing = false;
+        el.playIcon.textContent = '▶';
+        el.playText.textContent = 'Avvia';
+        if (state.tree && !state.dispatched) {
+          state.phase = state.tree.depth + 1;
+          state.phaseProgress = 1;
+          state.dispatched = true;
+          recordResult(state.tree.X, 1, true);
+          updateTelemetry();
+        } else {
+          buildNextCycle();
+          state.phase = state.tree.depth + 1;
+          state.phaseProgress = 1;
+          state.dispatched = true;
+          recordResult(state.tree.X, 1, true);
+          updateTelemetry();
+        }
+      });
 
-  document.getElementById("btnCopySpec").onclick = async function() {
-    const spec = `[MODULO A10 — FORMA RA AD ALBERO BINARIO [KR] v9.5 AI-READY]
-Esegui il visualizzatore HTML interattivo dell'Algoritmo Base I:
-1. Ramificazioni configurabili 2 / 4 / 8 / 16 (2^k) con adattamento automatico del livello primoriale minimo (n >= 2^k) e preset canonico su 11# a 4 rami ([2·11], [3^2], [5], [7]).
-2. Motore BigInt a 0,00% scarti senza controlli gcd: Doppia Serratura Gerarchica |V_L ± V_R| al livello 1 e |M_R·V_L ± M_L·V_R| ai livelli h >= 2.
-3. Doppia vista topologica isomorfa: Albero Binario (2^k) ↔ Stella Radiale Polare (2^k) attorno a T_0.
-4. Interazione diretta: clic sulle foglie per ciclare q_p ∈ {1,2,3}, clic sui nodi operatori/radice per invertire + ↔ −, telemetria live su |U+V|, |U−V|, Ripiegamento Canonico Π(X) e Finestra Garantita W_n±.`;
-    try {
-      await navigator.clipboard.writeText(spec);
-      this.textContent = "✓ Specifica Copiata";
-      setTimeout(() => { this.textContent = "Copia Specifica AI-Ready"; }, 1800);
-    } catch {
-      alert(spec);
-    }
-  };
+      el.btnBurst.addEventListener('click', runBurst);
+      el.btnReset.addEventListener('click', resetAll);
 
-  function loop() {
-    if (animActive) {
-      animPhase = (animPhase + 0.008) % 1;
-      draw();
-    }
-    requestAnimationFrame(loop);
-  }
+      el.speedSlider.addEventListener('input', (e) => {
+        state.speed = parseInt(e.target.value, 10) * 0.25;
+        el.speedLabel.textContent = `${state.speed.toFixed(1)}x`;
+      });
 
-  window.addEventListener("resize", draw);
-  setCanonical11();
-  requestAnimationFrame(loop);
-})();
-</script>
+      // Ordinamento liste
+      el.sortPrimesChrono.addEventListener('click', () => {
+        state.sortPrimes = 'chrono';
+        el.sortPrimesChrono.className = 'px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-semibold';
+        el.sortPrimesAsc.className = 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200';
+        renderLists();
+      });
+      el.sortPrimesAsc.addEventListener('click', () => {
+        state.sortPrimes = 'asc';
+        el.sortPrimesAsc.className = 'px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-semibold';
+        el.sortPrimesChrono.className = 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200';
+        renderLists();
+      });
+      el.sortCoprimesChrono.addEventListener('click', () => {
+        state.sortCoprimes = 'chrono';
+        el.sortCoprimesChrono.style.background = 'rgba(212, 160, 23, 0.25)';
+        el.sortCoprimesChrono.style.color = '#F0C445';
+        el.sortCoprimesAsc.style.background = 'transparent';
+        el.sortCoprimesAsc.style.color = '#94a3b8';
+        renderLists();
+      });
+      el.sortCoprimesAsc.addEventListener('click', () => {
+        state.sortCoprimes = 'asc';
+        el.sortCoprimesAsc.style.background = 'rgba(212, 160, 23, 0.25)';
+        el.sortCoprimesAsc.style.color = '#F0C445';
+        el.sortCoprimesChrono.style.background = 'transparent';
+        el.sortCoprimesChrono.style.color = '#94a3b8';
+        renderLists();
+      });
+
+      // Hover tooltip grafo
+      el.canvas.addEventListener('mousemove', (e) => {
+        const rect = el.canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let found = null;
+        for (const node of renderedNodes) {
+          const dx = mx - node.x, dy = my - node.y;
+          if (dx * dx + dy * dy <= (node.r + 12) * (node.r + 12)) {
+            found = node;
+            break;
+          }
+        }
+        state.hoveredNode = found;
+        if (found) {
+          el.nodeTooltip.classList.remove('hidden');
+          el.ttTitle.textContent = found.level === 0
+            ? `Foglia #${found.index + 1} · Primi {${found.primes.join(', ')}}`
+            : (found.level === state.tree.depth
+                ? `Nodo Centrale (${found.op})`
+                : `Giunzione Moltiplicativa (×) · Liv. ${found.level}`);
+          el.ttBranch.textContent = `Ramo: ${found.branch}`;
+          el.ttFormula.textContent = found.formula;
+          el.ttValue.textContent = `Valore BigInt: ${found.val.toString()}`;
+          el.nodeTooltip.style.left = `${Math.min(canvasW - 240, Math.max(10, mx + 14))}px`;
+          el.nodeTooltip.style.top = `${Math.min(canvasH - 110, Math.max(10, my - 10))}px`;
+        } else {
+          el.nodeTooltip.classList.add('hidden');
+        }
+      });
+      el.canvas.addEventListener('mouseleave', () => {
+        state.hoveredNode = null;
+        el.nodeTooltip.classList.add('hidden');
+      });
+
+      // Hover spettro FFT
+      el.fftCanvas.addEventListener('mousemove', (e) => {
+        const ld = state.levelData;
+        if (!state.fftEnabled || !ld || !ld.spectrum) return;
+        const rect = el.fftCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const xMin = ld.wnMin;
+        const xMax = Math.min(2 * ld.wMax, Math.floor(ld.wnMax * 1.45));
+        const ratio = Math.max(0, Math.min(1, (mx - 8) / Math.max(1, fftW - 16)));
+        const x = Math.round(xMin + ratio * (xMax - xMin));
+        const m = ld.spectrum[x] || 0;
+        const cop = isCoprimeNum(x, ld.activePrimes);
+        el.fftHoverInfo.textContent = `x=${x} · m₊=${cop ? m : 0}`;
+        drawFftSpectrum(x);
+      });
+      el.fftCanvas.addEventListener('mouseleave', () => {
+        el.fftHoverInfo.textContent = 'Passa sul grafico';
+        drawFftSpectrum(null);
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+
+      window.onload = () => {
+        updateNodeDropdownOptions();
+        resetAll();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
 </body>
 </html>
