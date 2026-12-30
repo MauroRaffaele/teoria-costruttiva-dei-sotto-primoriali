@@ -10,4 +10,4 @@ Sito dimostrativo in italiano per presentare il progetto sulla teoria costruttiv
 
 ## Pubblicazione
 
-Il sito usa solo HTML e CSS, senza dipendenze o compilazione. In GitHub, vai su **Settings → Pages**, scegli **Deploy from a branch**, seleziona `main` e la cartella `/ (root)`, quindi salva. Il sito verrà pubblicato all'indirizzo `https://mauroraffaele.github.io/numeri-primi-costruttivi/`.
+Il sito usa solo HTML e CSS, senza dipendenze o compilazione. In GitHub, vai su **Settings → Pages**, scegli **Deploy from a branch**, seleziona `main` e la cartella `/ (root)`, quindi salva. Il sito verrà pubblicato all'indirizzo `https://mauroraffaele.github.io/teoria-costruttiva-dei-sotto-primoriali/`.
