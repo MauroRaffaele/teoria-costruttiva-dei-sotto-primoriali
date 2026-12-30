@@ -140,481 +140,831 @@
         <article class="step"><span class="step-no">3</span><h3>Il risultato</h3><p>Mostra cosa si ottiene e come verificare i risultati con un esempio.</p></article>
       </div>
     </section>
-    <section class="charts" id="grafici">
- <section id="forma-ra-interattiva" class="ra-widget">
-  <style>
-    .ra-widget {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 24px;
-      max-width: 920px;
-      margin: 2rem auto;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .ra-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid #1e293b;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-    }
-    .ra-header h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: #38bdf8;
-    }
-    .ra-badge {
-      background: #1e293b;
-      color: #34d399;
-      border: 1px solid #059669;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .ra-controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .ra-control-box {
-      background: #1e293b;
-      padding: 12px 14px;
-      border-radius: 8px;
-    }
-    .ra-control-box label {
-      display: block;
-      font-size: 0.8rem;
-      color: #94a3b8;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .ra-select, .ra-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .ra-toggle-group {
-      display: flex;
-      gap: 6px;
-    }
-    .ra-toggle-group button {
-      flex: 1;
-      padding: 8px 6px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #94a3b8;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .ra-toggle-group button.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-      font-weight: 600;
-    }
-    .ra-primes-bar {
-      background: #1e293b;
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .ra-primes-bar span.label {
-      font-size: 0.82rem;
-      color: #94a3b8;
-      margin-right: 6px;
-    }
-    .prime-chip {
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: transform 0.1s ease;
-    }
-    .prime-chip:hover {
-      transform: translateY(-1px);
-    }
-    .prime-chip.branch-u {
-      background: #0369a1;
-      color: #e0f2fe;
-      border: 1px solid #38bdf8;
-    }
-    .prime-chip.branch-v {
-      background: #6d28d9;
-      color: #ede9fe;
-      border: 1px solid #a78bfa;
-    }
-    .ra-canvas-wrap {
-      background: #020617;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-    .ra-canvas-wrap svg {
-      width: 100%;
-      max-width: 820px;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-    }
-    .ra-results {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 12px;
-    }
-    .ra-card {
-      background: #1e293b;
-      border-left: 4px solid #38bdf8;
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .ra-card.cert-ok {
-      border-left-color: #10b981;
-    }
-    .ra-card.cert-ext {
-      border-left-color: #f59e0b;
-    }
-    .ra-card-title {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
-    }
-    .ra-card-val {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .ra-card-sub {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-  </style>
+    <!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kernel Raffaele [KR] v9.5 — Modulo A10: Forma Ra ad Albero Binario (2/4/8/16)</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a26;
+    --border: #253248;
+    --text: #e6edf7;
+    --muted: #93a4bd;
+    --accent: #38bdf8;
+    --violet: #8b5cf6;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --orange: #f97316;
+    --cyan: #06b6d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .title-wrap h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+  .title-wrap p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button, select {
+    background: #1c2638;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover, select:hover { background: #26344d; border-color: var(--accent); }
+  button.primary { background: #0369a1; border-color: #38bdf8; font-weight: 600; }
+  button.primary:hover { background: #0284c7; }
+  button.active { background: #1e3a5f; border-color: var(--accent); color: #7dd3fc; }
+  .main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 315px;
+    min-height: 0;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    background: radial-gradient(circle at 50% 45%, #111927 0%, #090d14 100%);
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #0e1420;
+    border-top: 1px solid var(--border);
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  .tel-item { text-align: center; }
+  .tel-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .tel-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: #f8fafc;
+    word-break: break-all;
+  }
+  .tel-val.ok { color: var(--green); }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 36, 0.96);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    display: none;
+    max-width: 290px;
+    z-index: 10;
+  }
+  aside {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .card {
+    background: #0e1420;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .card h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .branch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .controls-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .controls-row button, .controls-row select { flex: 1; }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 8px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #f8fafc; font-weight: 600; text-align: right; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  @media (max-width: 880px) {
+    .main { grid-template-columns: 1fr; grid-template-rows: 1fr 270px; }
+    aside { border-left: none; border-top: 1px solid var(--border); }
+    .telemetry { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <h1>Forma Ra ad Albero Binario [KR] — Modulo A10 (v9.5)</h1>
+    <p>Ramificazioni disgiunte 2^k (2 / 4 / 8 / 16) | Doppia Serratura Gerarchica BigInt | 0,00% Scarti, 0 Controlli gcd</p>
+  </div>
+  <div class="header-actions">
+    <button id="btnView" class="active">Vista: Albero Binario (2^k)</button>
+    <button id="btnAnim" class="active">⏸ Flusso Attivo</button>
+    <button id="btnCopySpec" class="primary">Copia Specifica AI-Ready</button>
+  </div>
+</header>
 
-  <div class="ra-header">
-    <h2>Forma Ra ad Albero Binario — Motore Costruttivo [KR]</h2>
-    <span class="ra-badge">0,00% Scarti &bull; Zero controlli gcd</span>
+<div class="main">
+  <div class="stage">
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+      <div id="tooltip" class="tooltip"></div>
+    </div>
+    <div class="telemetry">
+      <div class="tel-item">
+        <div class="tel-label">Uscita |U + V|</div>
+        <div class="tel-val" id="telPlus">—</div>
+      </div>
+      <div class="tel-item">
+        <div class="tel-label">Uscita |U − V|</div>
+        <div class="tel-val" id="telMinus">—</div>
+      </div>
+      <div class="tel-item">
+        <div class="tel-label">Ripiegamento Π(X)</div>
+        <div class="tel-val" id="telFold">—</div>
+      </div>
+      <div class="tel-item">
+        <div class="tel-label">Scarti / Controlli gcd</div>
+        <div class="tel-val ok">0,00% · 0</div>
+      </div>
+    </div>
   </div>
 
-  <div class="ra-controls">
-    <div class="ra-control-box">
-      <label for="ra-level">Livello Primoriale (P<sub>n</sub>)</label>
-      <select id="ra-level" class="ra-select">
-        <option value="2">3# = 6 (Base: 2, 3 | W₂⁺: (3, 25))</option>
-        <option value="3" selected>5# = 30 (Base: 2, 3, 5 | W₃⁺: (5, 49))</option>
-        <option value="4">7# = 210 (Base: 2, 3, 5, 7 | W₄⁺: (7, 121))</option>
-        <option value="5">11# = 2.310 (Base: 2..11 | W₅⁺: (11, 169))</option>
-        <option value="6">13# = 30.030 (Base: 2..13 | W₆⁺: (13, 289))</option>
-      </select>
-    </div>
-
-    <div class="ra-control-box">
-      <label>Topologia Duale (Sezione 2.2)</label>
-      <div class="ra-toggle-group">
-        <button type="button" id="btn-view-tree" class="active">Albero Binario</button>
-        <button type="button" id="btn-view-star">Stella Radiale Polare</button>
+  <aside>
+    <div class="card">
+      <h2>Ramificazioni Disgiunte (2^k)</h2>
+      <div class="branch-grid" id="branchGrid">
+        <button data-b="2">2</button>
+        <button data-b="4" class="active">4</button>
+        <button data-b="8">8</button>
+        <button data-b="16">16</button>
+      </div>
+      <div class="controls-row">
+        <select id="selLevel"></select>
+      </div>
+      <div class="controls-row">
+        <button id="btnCanonical">Preset 11# (4 rami)</button>
+        <button id="btnShuffle" class="primary">Partizione Casuale</button>
       </div>
     </div>
 
-    <div class="ra-control-box">
-      <label>Partizione Stagna S<sub>U</sub> &sqcup; S<sub>V</sub> = P<sub>n</sub></label>
-      <button type="button" id="btn-lpt" class="ra-btn">Bilancia con Armonica #1 (LPT)</button>
+    <div class="card">
+      <h2>Telemetria Strutturale [KR]</h2>
+      <div id="statsBox"></div>
     </div>
-  </div>
 
-  <div class="ra-primes-bar">
-    <span class="label">Clicca un primo per spostarlo tra Ramo U (blu) e Ramo V (viola):</span>
-    <div id="ra-prime-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-  </div>
+    <div class="card">
+      <h2>Interazione Diretta</h2>
+      <p class="hint">
+        • <b>Clic su una foglia blu:</b> cicla l'esponente endogeno q_p ∈ {1, 2, 3}.<br>
+        • <b>Clic su un nodo viola o sulla radice:</b> commuta l'operatore bilaterale (+ ↔ −).<br>
+        • <b>Passa il mouse:</b> ispeziona fattori, modulo M e primalità del nodo.
+      </p>
+    </div>
 
-  <div class="ra-canvas-wrap">
-    <svg id="ra-svg" viewBox="0 0 820 340" role="img" aria-label="Grafico interattivo Forma Ra ad Albero Binario"></svg>
-  </div>
+    <div class="card">
+      <h2>Legenda Topologica</h2>
+      <div class="legend-item"><span class="dot" style="background:#38bdf8"></span> Foglie disgiunte (produttorie pure S_i)</div>
+      <div class="legend-item"><span class="dot" style="background:#8b5cf6"></span> Nodi operatori |U ± V| (Doppia Serratura)</div>
+      <div class="legend-item"><span class="dot" style="background:#22c55e"></span> Radice: Primo Certificato in W_n± [KR]</div>
+      <div class="legend-item"><span class="dot" style="background:#f97316"></span> Radice: Coprimo Esterno [EST] (0% scarti)</div>
+    </div>
+  </aside>
+</div>
 
-  <div class="ra-results" id="ra-results"></div>
+<script>
+(() => {
+  const PRIMES = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61];
 
-  <script>
-    (function () {
-      const PRIMES = [2, 3, 5, 7, 11, 13, 17];
-      let n = 3; // Default 5# = 30
-      let viewMode = "tree"; // "tree" | "star"
-      let branchU = [2, 5];
-      let branchV = [3];
-
-      const levelSelect = document.getElementById("ra-level");
-      const btnTree = document.getElementById("btn-view-tree");
-      const btnStar = document.getElementById("btn-view-star");
-      const btnLpt = document.getElementById("btn-lpt");
-      const chipsWrap = document.getElementById("ra-prime-chips");
-      const svg = document.getElementById("ra-svg");
-      const resultsWrap = document.getElementById("ra-results");
-
-      // Armonica Dominante #1 tramite ordinamento Greedy LPT logaritmico (Sezione 6)
-      function applyLPT() {
-        const active = PRIMES.slice(0, n).sort((a, b) => b - a);
-        branchU = [];
-        branchV = [];
-        let logU = 0, logV = 0;
-        for (const p of active) {
-          if (logU <= logV) {
-            branchU.push(p);
-            logU += Math.log(p);
-          } else {
-            branchV.push(p);
-            logV += Math.log(p);
-          }
-        }
-        branchU.sort((a, b) => a - b);
-        branchV.sort((a, b) => a - b);
-        render();
+  // Miller-Rabin deterministico BigInt solo per etichettatura didattica (mai usato per generare o filtrare)
+  function modPow(base, exp, mod) {
+    let res = 1n;
+    base %= mod;
+    while (exp > 0n) {
+      if (exp & 1n) res = (res * base) % mod;
+      base = (base * base) % mod;
+      exp >>= 1n;
+    }
+    return res;
+  }
+  function isPrimeBig(n) {
+    if (n < 2n) return false;
+    const small = [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+    for (const p of small) {
+      if (n === p) return true;
+      if (n % p === 0n) return false;
+    }
+    let d = n - 1n, s = 0n;
+    while ((d & 1n) === 0n) { d >>= 1n; s++; }
+    for (const a of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]) {
+      if (a >= n) continue;
+      let x = modPow(a, d, n);
+      if (x === 1n || x === n - 1n) continue;
+      let comp = true;
+      for (let r = 1n; r < s; r++) {
+        x = (x * x) % n;
+        if (x === n - 1n) { comp = false; break; }
       }
+      if (comp) return false;
+    }
+    return true;
+  }
 
-      function togglePrime(p) {
-        if (branchU.includes(p)) {
-          if (branchU.length === 1) return; // Vincolo I: partizione non vuota
-          branchU = branchU.filter(x => x !== p);
-          branchV.push(p);
+  function formatBig(v, maxLen = 14) {
+    const s = v.toString();
+    if (s.length <= maxLen) return s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return s.slice(0, 6) + "…" + s.slice(-4) + ` (${s.length}c)`;
+  }
+
+  function primorial(n) {
+    let P = 1n;
+    for (let i = 0; i < n; i++) P *= BigInt(PRIMES[i]);
+    return P;
+  }
+
+  function foldCanon(x, P) {
+    const r = x % P;
+    return r <= P - r ? r : P - r;
+  }
+
+  let branches = 4;       // 2, 4, 8, 16
+  let levelN = 5;         // 11#
+  let viewMode = "tree";  // "tree" | "star"
+  let animActive = true;
+  let animPhase = 0;
+  let leaves = [];        // [{ factors: [{p, q}] }]
+  let ops = new Map();    // key "h-i" -> +1 | -1
+  let hitTargets = [];
+
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const tooltip = document.getElementById("tooltip");
+  const selLevel = document.getElementById("selLevel");
+  const statsBox = document.getElementById("statsBox");
+
+  function populateLevels() {
+    selLevel.innerHTML = "";
+    for (let n = 2; n <= 17; n++) {
+      const opt = document.createElement("option");
+      opt.value = String(n);
+      opt.textContent = `${PRIMES[n - 1]}# (n=${n} primi)`;
+      if (n < branches) opt.disabled = true;
+      if (n === levelN) opt.selected = true;
+      selLevel.appendChild(opt);
+    }
+  }
+
+  function setCanonical11() {
+    branches = 4;
+    levelN = 5;
+    leaves = [
+      { factors: [{ p: 2, q: 1 }, { p: 11, q: 1 }] },
+      { factors: [{ p: 3, q: 2 }] },
+      { factors: [{ p: 5, q: 1 }] },
+      { factors: [{ p: 7, q: 1 }] }
+    ];
+    ops.clear();
+    ops.set("1-0", -1);
+    ops.set("1-1", -1);
+    ops.set("2-0", 1);
+    syncControls();
+    recomputeAndDraw();
+  }
+
+  function buildBalancedPartition(shuffle = false) {
+    if (levelN < branches) levelN = branches;
+    const active = PRIMES.slice(0, levelN);
+    if (shuffle) {
+      for (let i = active.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [active[i], active[j]] = [active[j], active[i]];
+      }
+    }
+    const groups = Array.from({ length: branches }, () => ({ factors: [], logSum: 0 }));
+    // Garantisce almeno 1 primo in ogni foglia (partizione stagna non vuota)
+    const sorted = shuffle ? active : [...active].sort((a, b) => b - a);
+    for (let i = 0; i < branches; i++) {
+      const p = sorted[i];
+      groups[i].factors.push({ p, q: 1 });
+      groups[i].logSum += Math.log(p);
+    }
+    for (let i = branches; i < sorted.length; i++) {
+      const p = sorted[i];
+      let best = 0;
+      for (let g = 1; g < branches; g++) {
+        if (groups[g].logSum < groups[best].logSum) best = g;
+      }
+      groups[best].factors.push({ p, q: 1 });
+      groups[best].logSum += Math.log(p);
+    }
+    leaves = groups.map(g => ({
+      factors: g.factors.sort((a, b) => a.p - b.p)
+    }));
+    ops.clear();
+    const depth = Math.round(Math.log2(branches));
+    for (let h = 1; h <= depth; h++) {
+      const count = branches >> h;
+      for (let i = 0; i < count; i++) {
+        ops.set(`${h}-${i}`, h === depth ? -1 : (i % 2 === 0 ? -1 : 1));
+      }
+    }
+    syncControls();
+    recomputeAndDraw();
+  }
+
+  function syncControls() {
+    document.querySelectorAll("#branchGrid button").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.b) === branches);
+    });
+    populateLevels();
+  }
+
+  function leafLabel(leaf) {
+    return leaf.factors.map(f => f.q === 1 ? `${f.p}` : `${f.p}^${f.q}`).join("·");
+  }
+
+  function evaluateTree() {
+    const depth = Math.round(Math.log2(branches));
+    const levels = [];
+
+    // Livello 0: foglie disgiunte
+    const lvl0 = leaves.map((leaf, i) => {
+      let val = 1n, mod = 1n;
+      for (const f of leaf.factors) {
+        val *= BigInt(f.p) ** BigInt(f.q);
+        mod *= BigInt(f.p);
+      }
+      return { h: 0, i, val, mod, label: leafLabel(leaf), factors: leaf.factors };
+    });
+    levels.push(lvl0);
+
+    // Livelli 1..depth con Doppia Serratura Gerarchica [KR]
+    for (let h = 1; h <= depth; h++) {
+      const prev = levels[h - 1];
+      const curr = [];
+      for (let i = 0; i < prev.length; i += 2) {
+        const L = prev[i];
+        const R = prev[i + 1];
+        const key = `${h}-${i / 2}`;
+        const sign = ops.get(key) ?? -1;
+        let U, V, formula;
+        if (h === 1) {
+          U = L.val;
+          V = R.val;
+          formula = `|${formatBig(U, 8)} ${sign > 0 ? "+" : "−"} ${formatBig(V, 8)}|`;
         } else {
-          if (branchV.length === 1) return; // Vincolo I: partizione non vuota
-          branchV = branchV.filter(x => x !== p);
-          branchU.push(p);
+          // Doppia Serratura Gerarchica: |M_R * V_L ± M_L * V_R| (0,00% scarti garantito)
+          U = R.mod * L.val;
+          V = L.mod * R.val;
+          formula = `|${formatBig(R.mod, 6)}·${formatBig(L.val, 6)} ${sign > 0 ? "+" : "−"} ${formatBig(L.mod, 6)}·${formatBig(R.val, 6)}|`;
         }
-        branchU.sort((a, b) => a - b);
-        branchV.sort((a, b) => a - b);
-        render();
+        const sumVal = U + V;
+        const diffVal = U >= V ? U - V : V - U;
+        const val = sign > 0 ? sumVal : diffVal;
+        const mod = L.mod * R.mod;
+        curr.push({ h, i: i / 2, key, sign, U, V, sumVal, diffVal, val, mod, formula, left: L, right: R });
       }
+      levels.push(curr);
+    }
+    return levels;
+  }
 
-      function prod(arr) {
-        return arr.reduce((acc, v) => acc * v, 1);
-      }
+  let cachedLevels = null;
 
-      function renderChips() {
-        const active = PRIMES.slice(0, n);
-        chipsWrap.innerHTML = "";
-        active.forEach(p => {
-          const isU = branchU.includes(p);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "prime-chip " + (isU ? "branch-u" : "branch-v");
-          btn.textContent = `${p} (${isU ? "U" : "V"})`;
-          btn.title = "Clicca per commutare ramo";
-          btn.onclick = () => togglePrime(p);
-          chipsWrap.appendChild(btn);
+  function recomputeAndDraw() {
+    cachedLevels = evaluateTree();
+    const root = cachedLevels[cachedLevels.length - 1][0];
+    const P = primorial(levelN);
+    const pn = BigInt(PRIMES[levelN - 1]);
+    const pnNext = BigInt(PRIMES[levelN]);
+    const wMax = pnNext * pnNext;
+    const folded = foldCanon(root.val, P);
+    const inWn = root.val > pn && root.val < wMax;
+    const isP = isPrimeBig(root.val);
+
+    document.getElementById("telPlus").textContent = formatBig(root.sumVal, 14);
+    document.getElementById("telMinus").textContent = formatBig(root.diffVal, 14);
+    document.getElementById("telFold").textContent = formatBig(folded, 14);
+
+    statsBox.innerHTML = `
+      <div class="stat-row"><span>Primoriale P_n</span><span class="stat-val">${PRIMES[levelN-1]}# (${P.toString().length} cifre)</span></div>
+      <div class="stat-row"><span>Finestra W_n±</span><span class="stat-val">(${pn}, ${wMax})</span></div>
+      <div class="stat-row"><span>Ramificazioni 2^k</span><span class="stat-val">${branches} foglie (k=${Math.round(Math.log2(branches))})</span></div>
+      <div class="stat-row"><span>Valore Radice X</span><span class="stat-val">${formatBig(root.val, 14)}</span></div>
+      <div class="stat-row"><span>Regime</span><span class="stat-val" style="color:${inWn ? "#22c55e" : "#f97316"}">${inWn ? "[KR] Certificato in W_n" : "[EST] Coprimo Esterno"}</span></div>
+      <div class="stat-row"><span>Primalità X</span><span class="stat-val" style="color:${isP ? "#22c55e" : "#a855f7"}">${isP ? "Primo Assoluto" : "Composto Coprimo"}</span></div>
+    `;
+    draw();
+  }
+
+  function draw() {
+    if (!cachedLevels) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = rect.width;
+    const H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+    hitTargets = [];
+
+    const depth = cachedLevels.length - 1;
+    const P = primorial(levelN);
+    const pn = BigInt(PRIMES[levelN - 1]);
+    const wMax = BigInt(PRIMES[levelN]) * BigInt(PRIMES[levelN]);
+    const root = cachedLevels[depth][0];
+    const rootInWn = root.val > pn && root.val < wMax;
+
+    // Etichetta finestra in alto a sinistra
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 12px ui-monospace, monospace";
+    ctx.fillText(`W_${levelN}± = (${pn}, ${wMax})  |  ${viewMode === "tree" ? "Albero Binario" : "Stella Radiale Polare"} (${branches} rami)`, 16, 24);
+
+    if (viewMode === "tree") {
+      const padX = Math.max(28, W * 0.05);
+      const topY = 66;
+      const botY = H - 64;
+      const stepY = depth > 0 ? (botY - topY) / depth : 0;
+
+      // Calcolo posizioni nodi
+      for (let h = 0; h <= depth; h++) {
+        const arr = cachedLevels[h];
+        const y = topY + h * stepY;
+        // Linea guida orizzontale tratteggiata
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(W - padX, y); ctx.stroke();
+        ctx.restore();
+
+        arr.forEach((node, idx) => {
+          if (h === 0) {
+            node.x = padX + ((idx + 0.5) / arr.length) * (W - 2 * padX);
+          } else {
+            node.x = (node.left.x + node.right.x) / 2;
+          }
+          node.y = y;
         });
       }
 
-      function drawTreeSVG(U, V, diffVal, sumVal, pn, pNextSq) {
-        const uLeaves = branchU.map((p, i) => {
-          const x = 90 + i * (260 / Math.max(1, branchU.length));
-          return `
-            <line x1="${x}" y1="65" x2="220" y2="165" stroke="#38bdf8" stroke-width="2.5" />
-            <circle cx="${x}" cy="55" r="20" fill="#0369a1" stroke="#38bdf8" stroke-width="2" />
-            <text x="${x}" y="60" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">±${p}</text>
-          `;
-        }).join("");
+      // Archi curvi Bézier + particelle di flusso
+      for (let h = 1; h <= depth; h++) {
+        for (const node of cachedLevels[h]) {
+          for (const child of [node.left, node.right]) {
+            const x1 = child.x, y1 = child.y + (h === 1 ? 16 : 20);
+            const x2 = node.x, y2 = node.y - (h === depth ? 24 : 20);
+            const midY = (y1 + y2) / 2;
 
-        const vLeaves = branchV.map((p, i) => {
-          const x = 470 + i * (260 / Math.max(1, branchV.length));
-          return `
-            <line x1="${x}" y1="65" x2="600" y2="165" stroke="#a78bfa" stroke-width="2.5" />
-            <circle cx="${x}" cy="55" r="20" fill="#6d28d9" stroke="#a78bfa" stroke-width="2" />
-            <text x="${x}" y="60" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">±${p}</text>
-          `;
-        }).join("");
+            ctx.strokeStyle = "rgba(139, 92, 246, 0.72)";
+            ctx.lineWidth = branches >= 16 ? 1.5 : 2.1;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.bezierCurveTo(x1, midY, x2, midY, x2, y2);
+            ctx.stroke();
 
-        svg.innerHTML = `
-          <text x="410" y="22" text-anchor="middle" fill="#94a3b8" font-size="12">
-            Alfabeto Stratificato Aₙ± = {−1, 0, +1} ∪ {±2, ..., ±${pn}} &bull; Partizione S_U ⊔ S_V = Pₙ
-          </text>
-          ${uLeaves}
-          ${vLeaves}
-
-          <!-- Nodi Sotto-Primoriali U e V -->
-          <line x1="220" y1="165" x2="410" y2="265" stroke="#38bdf8" stroke-width="3.5" />
-          <line x1="600" y1="165" x2="410" y2="265" stroke="#a78bfa" stroke-width="3.5" />
-
-          <rect x="135" y="142" width="170" height="46" rx="8" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2" />
-          <text x="220" y="162" text-anchor="middle" fill="#bae6fd" font-size="11">Ramo U (Produttoria Pura)</text>
-          <text x="220" y="180" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="bold">U = ${U.toLocaleString("it-IT")}</text>
-
-          <rect x="515" y="142" width="170" height="46" rx="8" fill="#4c1d95" stroke="#a78bfa" stroke-width="2" />
-          <text x="600" y="162" text-anchor="middle" fill="#ddd6fe" font-size="11">Ramo V (Produttoria Pura)</text>
-          <text x="600" y="180" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="bold">V = ${V.toLocaleString("it-IT")}</text>
-
-          <!-- Tronco di Sintesi Bilaterale -->
-          <rect x="245" y="242" width="330" height="74" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
-          <text x="410" y="263" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">
-            INTERFERENZA BILATERALE |U ± V| (gcd(X, Pₙ) = 1)
-          </text>
-          <text x="410" y="285" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">
-            |U − V| = ±${diffVal.toLocaleString("it-IT")}   |   U + V = ±${sumVal.toLocaleString("it-IT")}
-          </text>
-          <text x="410" y="305" text-anchor="middle" fill="#a7f3d0" font-size="11">
-            Finestra Garantita Bilaterale Wₙ± = (−${pNextSq}, −${pn}) ∪ (${pn}, ${pNextSq})
-          </text>
-        `;
-      }
-
-      function drawStarSVG(U, V, diffVal, sumVal, pn, pNextSq) {
-        const cx = 410, cy = 175;
-        const uLeaves = branchU.map((p, i) => {
-          const angle = Math.PI * (0.75 + (i + 0.5) * (0.5 / branchU.length));
-          const x = cx + 240 * Math.cos(angle);
-          const y = cy + 125 * Math.sin(angle);
-          return `
-            <line x1="${x}" y1="${y}" x2="${cx - 115}" y2="${cy}" stroke="#38bdf8" stroke-width="2" />
-            <circle cx="${x}" cy="${y}" r="18" fill="#0369a1" stroke="#38bdf8" stroke-width="2" />
-            <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">±${p}</text>
-          `;
-        }).join("");
-
-        const vLeaves = branchV.map((p, i) => {
-          const angle = Math.PI * (-0.25 + (i + 0.5) * (0.5 / branchV.length));
-          const x = cx + 240 * Math.cos(angle);
-          const y = cy + 125 * Math.sin(angle);
-          return `
-            <line x1="${x}" y1="${y}" x2="${cx + 115}" y2="${cy}" stroke="#a78bfa" stroke-width="2" />
-            <circle cx="${x}" cy="${y}" r="18" fill="#6d28d9" stroke="#a78bfa" stroke-width="2" />
-            <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">±${p}</text>
-          `;
-        }).join("");
-
-        svg.innerHTML = `
-          <text x="410" y="22" text-anchor="middle" fill="#94a3b8" font-size="12">
-            Isomorfismo Stella Radiale Polare attorno al Tripolo T₀ = {−1, 0, +1}
-          </text>
-          <circle cx="${cx}" cy="${cy}" r="115" fill="none" stroke="#1e293b" stroke-dasharray="5,5" stroke-width="2" />
-          ${uLeaves}
-          ${vLeaves}
-
-          <line x1="${cx - 115}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#38bdf8" stroke-width="3.5" />
-          <line x1="${cx + 115}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#a78bfa" stroke-width="3.5" />
-
-          <rect x="${cx - 165}" y="${cy - 22}" width="96" height="44" rx="8" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2" />
-          <text x="${cx - 117}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">U = ${U}</text>
-
-          <rect x="${cx + 69}" y="${cy - 22}" width="96" height="44" rx="8" fill="#4c1d95" stroke="#a78bfa" stroke-width="2" />
-          <text x="${cx + 117}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">V = ${V}</text>
-
-          <circle cx="${cx}" cy="${cy}" r="54" fill="#064e3b" stroke="#10b981" stroke-width="2.5" />
-          <text x="${cx}" y="${cy - 14}" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold">T₀ = {−1,0,+1}</text>
-          <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">|U−V| = ${diffVal}</text>
-          <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="#a7f3d0" font-size="11">U+V = ${sumVal}</text>
-
-          <text x="410" y="325" text-anchor="middle" fill="#a7f3d0" font-size="12">
-            Wₙ± = (−${pNextSq}, −${pn}) ∪ (${pn}, ${pNextSq}) &bull; Resa coprima 100,00%
-          </text>
-        `;
-      }
-
-      function renderResults(U, V, diffVal, sumVal, pn, pNextSq) {
-        const checkWindow = (val) => {
-          if (val === 1) {
-            return {
-              cls: "cert-ok",
-              status: "Unità Invertibile Z× = {−1, +1} (Chiusura Ciclica)",
-              detail: "Nota 1.1.bis: nodo ±1 ≡ Pₙ ± 1 (mod Pₙ), 0 impatti sui primi dell'alfabeto."
-            };
+            // Particella animata lungo la curva Bézier
+            const t = (animPhase + h * 0.27) % 1;
+            const omt = 1 - t;
+            const px = omt*omt*omt*x1 + 3*omt*omt*t*x1 + 3*omt*t*t*x2 + t*t*t*x2;
+            const py = omt*omt*omt*y1 + 3*omt*omt*t*midY + 3*omt*t*t*midY + t*t*t*y2;
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
           }
-          if (val > pn && val < pNextSq) {
-            return {
-              cls: "cert-ok",
-              status: `PRIMO BILATERALE CERTIFICATO AL 100% (±${val})`,
-              detail: `Rientra in Wₙ±: nessun fattore ≤ ${pn} e minore di pₙ₊₁² = ${pNextSq}.`
-            };
-          }
-          return {
-            cls: "cert-ext",
-            status: `Coprimo Esterno [EST] (±${val} > ${pNextSq})`,
-            detail: `Fuori da Wₙ± (≥ pₙ₊₁²): coprimo garantito con Pₙ (0 scarti).`
-          };
-        };
-
-        const resDiff = checkWindow(diffVal);
-        const resSum = checkWindow(sumVal);
-
-        resultsWrap.innerHTML = `
-          <div class="ra-card ${resDiff.cls}">
-            <div class="ra-card-title">Canale Differenziale |U − V|</div>
-            <div class="ra-card-val">±${diffVal.toLocaleString("it-IT")}</div>
-            <div class="ra-card-sub"><strong>${resDiff.status}</strong><br>${resDiff.detail}</div>
-          </div>
-          <div class="ra-card ${resSum.cls}">
-            <div class="ra-card-title">Canale Additivo (U + V)</div>
-            <div class="ra-card-val">±${sumVal.toLocaleString("it-IT")}</div>
-            <div class="ra-card-sub"><strong>${resSum.status}</strong><br>${resSum.detail}</div>
-          </div>
-        `;
-      }
-
-      function render() {
-        const pn = PRIMES[n - 1];
-        const pNext = PRIMES[n];
-        const pNextSq = pNext * pNext;
-        const U = prod(branchU);
-        const V = prod(branchV);
-        const diffVal = Math.abs(U - V);
-        const sumVal = U + V;
-
-        renderChips();
-        if (viewMode === "tree") {
-          drawTreeSVG(U, V, diffVal, sumVal, pn, pNextSq);
-        } else {
-          drawStarSVG(U, V, diffVal, sumVal, pn, pNextSq);
         }
-        renderResults(U, V, diffVal, sumVal, pn, pNextSq);
       }
 
-      levelSelect.addEventListener("change", (e) => {
-        n = parseInt(e.target.value, 10);
-        applyLPT();
+      // Disegno Foglie (h = 0)
+      const leafW = Math.min(88, Math.max(36, (W - 2 * padX) / branches - 8));
+      const leafH = 30;
+      cachedLevels[0].forEach((node, idx) => {
+        const rx = node.x - leafW / 2, ry = node.y - leafH / 2;
+        ctx.fillStyle = "#162a45";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        roundRect(ctx, rx, ry, leafW, leafH, 8);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#e0f2fe";
+        ctx.font = `600 ${branches >= 16 ? 9.5 : 11.5}px ui-monospace, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.label, node.x, node.y);
+
+        hitTargets.push({
+          type: "leaf", idx, x: node.x, y: node.y, r: Math.max(leafW / 2, 18),
+          html: `<b>Foglia S_${idx + 1}</b><br>Produttoria: ${node.label} = ${formatBig(node.val, 14)}<br>Modulo base: ${formatBig(node.mod, 12)}<br><i>Clicca per ciclare esponenti q_p ∈ {1,2,3}</i>`
+        });
       });
 
-      btnTree.addEventListener("click", () => {
-        viewMode = "tree";
-        btnTree.classList.add("active");
-        btnStar.classList.remove("active");
-        render();
+      // Disegno Nodi Intermedi (1 <= h < depth)
+      for (let h = 1; h < depth; h++) {
+        const nr = branches >= 16 ? 15 : 21;
+        for (const node of cachedLevels[h]) {
+          ctx.fillStyle = "#1f1938";
+          ctx.strokeStyle = "#8b5cf6";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(node.x, node.y, nr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Indicatore zero scarti
+          ctx.fillStyle = "#22c55e";
+          ctx.beginPath(); ctx.arc(node.x + nr * 0.72, node.y - nr * 0.72, 3.6, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = "#ede9fe";
+          ctx.font = `700 ${branches >= 16 ? 9.5 : 11}px ui-monospace, monospace`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(formatBig(node.val, 6), node.x, node.y - 3);
+          ctx.fillStyle = "#a78bfa";
+          ctx.font = "700 10px ui-monospace, monospace";
+          ctx.fillText(node.sign > 0 ? "+" : "−", node.x, node.y + 9);
+
+          hitTargets.push({
+            type: "op", key: node.key, x: node.x, y: node.y, r: nr + 4,
+            html: `<b>Nodo Livello ${h} (${node.sign > 0 ? "Somma +" : "Differenza −"})</b><br>Formula: ${node.formula}<br>Valore: ${formatBig(node.val, 16)}<br>Modulo coperto: ${formatBig(node.mod, 12)}<br><i>Clicca per invertire + ↔ −</i>`
+          });
+        }
+      }
+
+      // Disegno Radice di Sintesi (h = depth)
+      const rw = Math.min(250, Math.max(150, W * 0.28));
+      const rh = 48;
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.fillStyle = rootInWn ? "rgba(34, 197, 94, 0.10)" : "rgba(249, 115, 22, 0.10)";
+      ctx.strokeStyle = rootInWn ? "rgba(34, 197, 94, 0.45)" : "rgba(249, 115, 22, 0.45)";
+      roundRect(ctx, root.x - rw / 2 - 22, root.y - rh / 2 - 12, rw + 44, rh + 24, 14);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = rootInWn ? "#102a1d" : "#2b170e";
+      ctx.strokeStyle = rootInWn ? "#22c55e" : "#f97316";
+      ctx.lineWidth = 2.2;
+      roundRect(ctx, root.x - rw / 2, root.y - rh / 2, rw, rh, 10);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 14px ui-monospace, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(formatBig(root.val, 16), root.x, root.y - 7);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "10.5px ui-monospace, monospace";
+      ctx.fillText(`Operatore ${root.sign > 0 ? "|U + V|" : "|U − V|"}  (clicca per invertire)`, root.x, root.y + 11);
+
+      hitTargets.push({
+        type: "op", key: root.key, x: root.x, y: root.y, r: rw / 2,
+        html: `<b>Radice di Sintesi [KR]</b><br>Formula: ${root.formula}<br>X = ${formatBig(root.val, 22)}<br>Ripiegamento Π(X) = ${formatBig(foldCanon(root.val, P), 18)}<br>gcd(X, P_n) = 1 garantito (0% scarti)<br><i>Clicca per invertire + ↔ −</i>`
+      });
+    } else {
+      // VISTA STELLA RADIALE POLARE (Isomorfismo 100%, Vol. 2 Sez. 2.2)
+      const cx = W / 2, cy = H / 2 + 6;
+      const maxR = Math.min(W, H) * 0.40;
+      const ringStep = maxR / Math.max(1, depth);
+
+      // Cerchi concentrici dei livelli
+      for (let h = 0; h < depth; h++) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR - h * ringStep, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let h = 0; h <= depth; h++) {
+        const arr = cachedLevels[h];
+        const rad = h === depth ? 0 : maxR - h * ringStep;
+        arr.forEach((node, idx) => {
+          if (h === depth) {
+            node.x = cx; node.y = cy;
+          } else {
+            const ang = -Math.PI / 2 + ((idx + 0.5) / arr.length) * Math.PI * 2;
+            node.x = cx + rad * Math.cos(ang);
+            node.y = cy + rad * Math.sin(ang);
+          }
+        });
+      }
+
+      // Raggi radiali e particelle
+      for (let h = 1; h <= depth; h++) {
+        for (const node of cachedLevels[h]) {
+          for (const child of [node.left, node.right]) {
+            ctx.strokeStyle = "rgba(139, 92, 246, 0.65)";
+            ctx.lineWidth = 1.7;
+            ctx.beginPath(); ctx.moveTo(child.x, child.y); ctx.lineTo(node.x, node.y); ctx.stroke();
+
+            const t = (animPhase + h * 0.31) % 1;
+            const px = child.x + (node.x - child.x) * t;
+            const py = child.y + (node.y - child.y) * t;
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // Punte esterne (Foglie)
+      cachedLevels[0].forEach((node, idx) => {
+        ctx.fillStyle = "#162a45";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(node.x, node.y, branches >= 16 ? 15 : 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#e0f2fe";
+        ctx.font = `600 ${branches >= 16 ? 9 : 11}px ui-monospace, monospace`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(node.label, node.x, node.y);
+        hitTargets.push({
+          type: "leaf", idx, x: node.x, y: node.y, r: 22,
+          html: `<b>Punta Polare S_${idx + 1}</b><br>Produttoria: ${node.label} = ${formatBig(node.val, 14)}<br><i>Clicca per ciclare esponenti q_p</i>`
+        });
       });
 
-      btnStar.addEventListener("click", () => {
-        viewMode = "star";
-        btnStar.classList.add("active");
-        btnTree.classList.remove("active");
-        render();
+      // Nodi intermedi
+      for (let h = 1; h < depth; h++) {
+        for (const node of cachedLevels[h]) {
+          ctx.fillStyle = "#1f1938";
+          ctx.strokeStyle = "#8b5cf6";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(node.x, node.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ede9fe";
+          ctx.font = "700 10px ui-monospace, monospace";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(node.sign > 0 ? "+" : "−", node.x, node.y);
+          hitTargets.push({
+            type: "op", key: node.key, x: node.x, y: node.y, r: 16,
+            html: `<b>Giunzione Polare Liv. ${h}</b><br>Valore: ${formatBig(node.val, 16)}<br><i>Clicca per invertire + ↔ −</i>`
+          });
+        }
+      }
+
+      // Nucleo centrale T_0
+      ctx.fillStyle = rootInWn ? "#102a1d" : "#2b170e";
+      ctx.strokeStyle = rootInWn ? "#22c55e" : "#f97316";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 11.5px ui-monospace, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(formatBig(root.val, 8), cx, cy - 5);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText("T_0", cx, cy + 12);
+      hitTargets.push({
+        type: "op", key: root.key, x: cx, y: cy, r: 36,
+        html: `<b>Nucleo Polare T_0 = {-1, 0, +1}</b><br>X = ${formatBig(root.val, 22)}<br><i>Clicca per invertire + ↔ −</i>`
       });
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
 
-      btnLpt.addEventListener("click", applyLPT);
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
 
-      // Inizializzazione
-      applyLPT();
-    })();
-  </script>
-</section>
+  canvas.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let found = null;
+    for (const t of hitTargets) {
+      if (Math.hypot(mx - t.x, my - t.y) <= t.r) { found = t; break; }
+    }
+    if (found) {
+      tooltip.style.display = "block";
+      tooltip.innerHTML = found.html;
+      tooltip.style.left = Math.min(rect.width - 260, mx + 14) + "px";
+      tooltip.style.top = Math.max(10, my - 12) + "px";
+    } else {
+      tooltip.style.display = "none";
+    }
+  });
+  canvas.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+
+  canvas.addEventListener("click", e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    for (const t of hitTargets) {
+      if (Math.hypot(mx - t.x, my - t.y) <= t.r) {
+        if (t.type === "leaf") {
+          const leaf = leaves[t.idx];
+          leaf.factors[0].q = (leaf.factors[0].q % 3) + 1;
+          recomputeAndDraw();
+        } else if (t.type === "op") {
+          ops.set(t.key, -(ops.get(t.key) ?? -1));
+          recomputeAndDraw();
+        }
+        break;
+      }
+    }
+  });
+
+  document.querySelectorAll("#branchGrid button").forEach(btn => {
+    btn.onclick = () => {
+      branches = Number(btn.dataset.b);
+      if (levelN < branches) levelN = branches;
+      buildBalancedPartition(false);
+    };
+  });
+  selLevel.onchange = () => {
+    levelN = Number(selLevel.value);
+    buildBalancedPartition(false);
+  };
+  document.getElementById("btnCanonical").onclick = setCanonical11;
+  document.getElementById("btnShuffle").onclick = () => buildBalancedPartition(true);
+
+  document.getElementById("btnView").onclick = function() {
+    viewMode = viewMode === "tree" ? "star" : "tree";
+    this.textContent = viewMode === "tree" ? "Vista: Albero Binario (2^k)" : "Vista: Stella Radiale Polare";
+    draw();
+  };
+  document.getElementById("btnAnim").onclick = function() {
+    animActive = !animActive;
+    this.textContent = animActive ? "⏸ Flusso Attivo" : "▶ Riprendi Flusso";
+    this.classList.toggle("active", animActive);
+  };
+
+  document.getElementById("btnCopySpec").onclick = async function() {
+    const spec = `[MODULO A10 — FORMA RA AD ALBERO BINARIO [KR] v9.5 AI-READY]
+Esegui il visualizzatore HTML interattivo dell'Algoritmo Base I:
+1. Ramificazioni configurabili 2 / 4 / 8 / 16 (2^k) con adattamento automatico del livello primoriale minimo (n >= 2^k) e preset canonico su 11# a 4 rami ([2·11], [3^2], [5], [7]).
+2. Motore BigInt a 0,00% scarti senza controlli gcd: Doppia Serratura Gerarchica |V_L ± V_R| al livello 1 e |M_R·V_L ± M_L·V_R| ai livelli h >= 2.
+3. Doppia vista topologica isomorfa: Albero Binario (2^k) ↔ Stella Radiale Polare (2^k) attorno a T_0.
+4. Interazione diretta: clic sulle foglie per ciclare q_p ∈ {1,2,3}, clic sui nodi operatori/radice per invertire + ↔ −, telemetria live su |U+V|, |U−V|, Ripiegamento Canonico Π(X) e Finestra Garantita W_n±.`;
+    try {
+      await navigator.clipboard.writeText(spec);
+      this.textContent = "✓ Specifica Copiata";
+      setTimeout(() => { this.textContent = "Copia Specifica AI-Ready"; }, 1800);
+    } catch {
+      alert(spec);
+    }
+  };
+
+  function loop() {
+    if (animActive) {
+      animPhase = (animPhase + 0.008) % 1;
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", draw);
+  setCanonical11();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+
     </section>
     <section class="closing">
       <div class="wrap"><div class="eyebrow" style="justify-content:center">Un invito a esplorare</div><h2>Ogni numero racconta un passaggio.</h2><p>Completa questa pagina con la tua spiegazione e i tuoi grafici per accompagnare chi legge alla scoperta del progetto.</p></div>
